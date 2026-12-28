@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { localClient } from '@/api/localClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, TrendingUp, Clock, Gamepad2 } from 'lucide-react';
@@ -25,7 +25,7 @@ export default function Home() {
     useEffect(() => {
         const loadUser = async () => {
             try {
-                const userData = await base44.auth.me();
+                const userData = await localClient.auth.me();
                 setUser(userData);
             } catch (e) {}
         };
@@ -36,7 +36,7 @@ export default function Home() {
         queryKey: ['stories'],
         queryFn: async () => {
             const now = new Date().toISOString();
-            const allStories = await base44.entities.Post.filter({ type: 'story' }, '-created_date', 50);
+            const allStories = await localClient.entities.Post.filter({ type: 'story' }, '-created_date', 50);
             return allStories.filter(s => !s.expires_at || new Date(s.expires_at) > new Date());
         }
     });
@@ -48,7 +48,7 @@ export default function Home() {
             if (selectedCategory !== 'all') {
                 query.category = selectedCategory;
             }
-            return base44.entities.Post.filter(query, feedType === 'trending' ? '-views' : '-created_date', 30);
+            return localClient.entities.Post.filter(query, feedType === 'trending' ? '-views' : '-created_date', 30);
         }
     });
 
@@ -56,7 +56,7 @@ export default function Home() {
         queryKey: ['userLikes', user?.email],
         queryFn: async () => {
             if (!user?.email) return [];
-            return base44.entities.Like.filter({ user_email: user.email });
+            return localClient.entities.Like.filter({ user_email: user.email });
         },
         enabled: Boolean(user?.email)
     });
@@ -65,7 +65,7 @@ export default function Home() {
         queryKey: ['userFavorites', user?.email],
         queryFn: async () => {
             if (!user?.email) return [];
-            return base44.entities.Favorite.filter({ user_email: user.email });
+            return localClient.entities.Favorite.filter({ user_email: user.email });
         },
         enabled: Boolean(user?.email)
     });
@@ -86,14 +86,14 @@ export default function Home() {
         if (isLiked) {
             const like = userLikes.find(l => l.post_id === post.id);
             if (like) {
-                await base44.entities.Like.delete(like.id);
+                await localClient.entities.Like.delete(like.id);
                 setLikedPosts(prev => prev.filter(id => id !== post.id));
-                await base44.entities.Post.update(post.id, { likes: Math.max(0, (post.likes || 0) - 1) });
+                await localClient.entities.Post.update(post.id, { likes: Math.max(0, (post.likes || 0) - 1) });
             }
         } else {
-            await base44.entities.Like.create({ post_id: post.id, user_email: user.email });
+            await localClient.entities.Like.create({ post_id: post.id, user_email: user.email });
             setLikedPosts(prev => [...prev, post.id]);
-            await base44.entities.Post.update(post.id, { likes: (post.likes || 0) + 1 });
+            await localClient.entities.Post.update(post.id, { likes: (post.likes || 0) + 1 });
         }
     };
 
@@ -105,11 +105,11 @@ export default function Home() {
         if (isFavorited) {
             const favorite = userFavorites.find(f => f.post_id === post.id);
             if (favorite) {
-                await base44.entities.Favorite.delete(favorite.id);
+                await localClient.entities.Favorite.delete(favorite.id);
                 setFavoritedPosts(prev => prev.filter(id => id !== post.id));
             }
         } else {
-            await base44.entities.Favorite.create({ post_id: post.id, user_email: user.email });
+            await localClient.entities.Favorite.create({ post_id: post.id, user_email: user.email });
             setFavoritedPosts(prev => [...prev, post.id]);
         }
         queryClient.invalidateQueries(['userFavorites']);
@@ -117,7 +117,7 @@ export default function Home() {
 
     const handleRepost = async (caption) => {
         if (!user || !selectedPostForRepost) return;
-        await base44.entities.Repost.create({
+        await localClient.entities.Repost.create({
             post_id: selectedPostForRepost.id,
             user_email: user.email,
             caption: caption || ''
@@ -134,18 +134,18 @@ export default function Home() {
     const imagePosts = posts.filter(p => p.type === 'image');
 
     return (
-        <div className="min-h-screen bg-[#0A0A0B]">
+        <div className="min-h-screen bg-[var(--bg-main)]">
             {/* Header */}
-            <header className="sticky top-0 z-40 bg-[#0A0A0B]/80 backdrop-blur-xl border-b border-white/5">
+            <header className="sticky top-0 z-40 bg-[rgb(var(--bg-rgb)/0.85)] backdrop-blur-xl border-b border-stone-200">
                 <div className="max-w-7xl mx-auto px-4 py-4">
                     <div className="flex items-center justify-between mb-4">
-                        <h1 className="text-2xl font-bold bg-gradient-to-r from-violet-400 to-fuchsia-400 bg-clip-text text-transparent">
+                        <h1 className="text-2xl font-bold text-[rgb(var(--accent-dark-rgb))]">
                             Vibe
                         </h1>
                         <div className="flex gap-2">
                             <Link to={createPageUrl('Games')}>
                                 <motion.button
-                                    className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-zinc-500 hover:text-white transition-all"
+                                    className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-stone-500 hover:text-stone-800 transition-all"
                                     whileTap={{ scale: 0.95 }}
                                 >
                                     <Gamepad2 className="w-4 h-4" />
@@ -156,8 +156,8 @@ export default function Home() {
                                 onClick={() => setFeedType('forYou')}
                                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
                                     feedType === 'forYou' 
-                                        ? 'bg-violet-500/20 text-violet-400' 
-                                        : 'text-zinc-500 hover:text-white'
+                                        ? 'bg-[rgb(var(--accent-rgb)/0.2)] text-[rgb(var(--accent-rgb))]' 
+                                        : 'text-stone-500 hover:text-stone-800'
                                 }`}
                                 whileTap={{ scale: 0.95 }}
                             >
@@ -168,8 +168,8 @@ export default function Home() {
                                 onClick={() => setFeedType('trending')}
                                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
                                     feedType === 'trending' 
-                                        ? 'bg-violet-500/20 text-violet-400' 
-                                        : 'text-zinc-500 hover:text-white'
+                                        ? 'bg-[rgb(var(--accent-rgb)/0.2)] text-[rgb(var(--accent-rgb))]' 
+                                        : 'text-stone-500 hover:text-stone-800'
                                 }`}
                                 whileTap={{ scale: 0.95 }}
                             >
@@ -183,7 +183,7 @@ export default function Home() {
 
             {/* Stories */}
             {stories.length > 0 && (
-                <section className="border-b border-white/5">
+                <section className="border-b border-stone-200">
                     <StoriesBar stories={stories} currentUser={user} />
                 </section>
             )}
@@ -204,8 +204,8 @@ export default function Home() {
                         {/* Featured Videos Section */}
                         {videosPosts.length > 0 && (
                             <section className="mb-8">
-                                <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                                    <span className="w-1 h-5 bg-violet-500 rounded-full" />
+                                <h2 className="text-lg font-semibold text-stone-800 mb-4 flex items-center gap-2">
+                                    <span className="w-1 h-5 bg-[rgb(var(--accent-rgb))] rounded-full" />
                                     Videos
                                 </h2>
                                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
@@ -229,8 +229,8 @@ export default function Home() {
                         {/* Pinterest-style Image Grid */}
                         {imagePosts.length > 0 && (
                             <section>
-                                <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                                    <span className="w-1 h-5 bg-fuchsia-500 rounded-full" />
+                                <h2 className="text-lg font-semibold text-stone-800 mb-4 flex items-center gap-2">
+                                    <span className="w-1 h-5 bg-[rgb(var(--accent-rgb))] rounded-full" />
                                     Pins
                                 </h2>
                                 <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4">
@@ -252,11 +252,11 @@ export default function Home() {
 
                         {posts.length === 0 && (
                             <div className="flex flex-col items-center justify-center py-20 text-center">
-                                <div className="w-20 h-20 rounded-full bg-zinc-800 flex items-center justify-center mb-4">
-                                    <Sparkles className="w-8 h-8 text-zinc-600" />
+                                <div className="w-20 h-20 rounded-full bg-stone-100 flex items-center justify-center mb-4">
+                                    <Sparkles className="w-8 h-8 text-stone-400" />
                                 </div>
-                                <h3 className="text-lg font-medium text-white mb-2">No content yet</h3>
-                                <p className="text-zinc-500 max-w-sm">
+                                <h3 className="text-lg font-medium text-stone-800 mb-2">No content yet</h3>
+                                <p className="text-stone-500 max-w-sm">
                                     Be the first to share something amazing!
                                 </p>
                             </div>

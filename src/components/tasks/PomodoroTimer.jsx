@@ -79,24 +79,24 @@ export default function PomodoroTimer() {
 
     const getBubbleColor = () => {
         if (mode === 'work') {
-            return isRunning ? 'bg-violet-500' : 'bg-zinc-600';
+            return isRunning ? 'bg-[rgb(var(--accent-rgb))]' : 'bg-[rgb(var(--accent-rgb)/0.45)]';
         } else {
-            return isRunning ? 'bg-green-500' : 'bg-zinc-600';
+            return isRunning ? 'bg-[rgb(var(--accent-rgb))]' : 'bg-[rgb(var(--accent-rgb)/0.45)]';
         }
     };
 
     const bubbleSize = 380;
 
     return (
-        <div className="bg-gradient-to-br from-zinc-900/80 to-zinc-900/50 rounded-3xl p-8 border border-zinc-700/50">
-            <h1 className="text-3xl text-center font-mono font-bold text-white mb-8">Pomodoro Bubble</h1>
+        <div className="bg-white rounded-3xl p-8 border border-stone-200">
+            <h1 className="text-3xl text-center font-mono font-bold text-stone-800 mb-8">Pomodoro Bubble</h1>
             
             <div className="flex gap-8 items-center justify-center">
                 {/* Left Sliders */}
                 <div className="flex gap-6">
                     {/* Work Time Slider */}
                     <div className="flex flex-col items-center">
-                        <p className="text-zinc-400 text-center text-sm mb-3">
+                        <p className="text-stone-500 text-center text-sm mb-3">
                             Work<br/>Time: {workTime} min
                         </p>
                         <Slider
@@ -106,14 +106,14 @@ export default function PomodoroTimer() {
                             max={60}
                             step={1}
                             orientation="vertical"
-                            className="h-48 [&_[data-slot='slider-track']]:bg-zinc-700 [&_[data-slot='slider-range']]:bg-violet-500 [&_[data-slot='slider-thumb']]:border-violet-500"
+                            className="h-48 [&_[data-slot='slider-track']]:bg-stone-200 [&_[data-slot='slider-range']]:bg-[rgb(var(--accent-rgb))] [&_[data-slot='slider-thumb']]:border-[rgb(var(--accent-rgb))]"
                             disabled={isRunning}
                         />
                     </div>
 
                     {/* Break Time Slider */}
                     <div className="flex flex-col items-center">
-                        <p className="text-zinc-400 text-center text-sm mb-3">
+                        <p className="text-stone-500 text-center text-sm mb-3">
                             Break<br/>Time: {breakTime} min
                         </p>
                         <Slider
@@ -123,7 +123,7 @@ export default function PomodoroTimer() {
                             max={30}
                             step={1}
                             orientation="vertical"
-                            className="h-48 [&_[data-slot='slider-track']]:bg-zinc-700 [&_[data-slot='slider-range']]:bg-green-500 [&_[data-slot='slider-thumb']]:border-green-500"
+                            className="h-48 [&_[data-slot='slider-track']]:bg-stone-200 [&_[data-slot='slider-range']]:bg-[rgb(var(--accent-rgb))] [&_[data-slot='slider-thumb']]:border-[rgb(var(--accent-rgb))]"
                             disabled={isRunning}
                         />
                     </div>
@@ -166,7 +166,7 @@ export default function PomodoroTimer() {
                 <div className="flex gap-6">
                     {/* Sessions Slider */}
                     <div className="flex flex-col items-center">
-                        <p className="text-zinc-400 text-center text-sm mb-3">
+                        <p className="text-stone-500 text-center text-sm mb-3">
                             Work<br/>Sessions: {sessionsBeforeLongBreak}
                         </p>
                         <Slider
@@ -176,7 +176,7 @@ export default function PomodoroTimer() {
                             max={10}
                             step={1}
                             orientation="vertical"
-                            className="h-48 [&_[data-slot='slider-track']]:bg-zinc-700 [&_[data-slot='slider-range']]:bg-blue-500 [&_[data-slot='slider-thumb']]:border-blue-500"
+                            className="h-48 [&_[data-slot='slider-track']]:bg-stone-200 [&_[data-slot='slider-range']]:bg-[rgb(var(--accent-rgb))] [&_[data-slot='slider-thumb']]:border-[rgb(var(--accent-rgb))]"
                             disabled={isRunning}
                         />
                     </div>
@@ -189,8 +189,8 @@ export default function PomodoroTimer() {
                     onClick={toggleTimer}
                     className={`${
                         mode === 'work' 
-                            ? 'bg-violet-500 hover:bg-violet-600' 
-                            : 'bg-green-500 hover:bg-green-600'
+                            ? 'bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]' 
+                            : 'bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]'
                     } min-w-24`}
                 >
                     {isRunning ? (
@@ -208,7 +208,7 @@ export default function PomodoroTimer() {
                 <Button
                     onClick={resetTimer}
                     variant="outline"
-                    className="border-zinc-700 hover:bg-zinc-800 text-white"
+                    className="border-stone-300 hover:bg-stone-100 text-stone-800"
                 >
                     <RotateCcw className="w-4 h-4 mr-2" />
                     Reset
@@ -216,7 +216,7 @@ export default function PomodoroTimer() {
                 <Button
                     onClick={() => setIsMuted(!isMuted)}
                     variant="outline"
-                    className="border-zinc-700 hover:bg-zinc-800 text-white"
+                    className="border-stone-300 hover:bg-stone-100 text-stone-800"
                 >
                     {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                 </Button>

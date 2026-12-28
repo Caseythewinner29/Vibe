@@ -51,11 +51,11 @@ export default function MemoryGame() {
     };
 
     return (
-        <div className="bg-zinc-900/50 rounded-2xl p-8 border border-zinc-800">
+        <div className="bg-white rounded-2xl p-8 border border-stone-200">
             <div className="max-w-2xl mx-auto">
                 <div className="text-center mb-8">
-                    <h2 className="text-2xl font-bold text-white mb-2">Memory Match</h2>
-                    <div className="flex items-center justify-center gap-6 text-zinc-400">
+                    <h2 className="text-2xl font-bold text-stone-800 mb-2">Memory Match</h2>
+                    <div className="flex items-center justify-center gap-6 text-stone-500">
                         <span>Moves: {moves}</span>
                         <span>Matched: {matched.length / 2}/{emojis.length}</span>
                     </div>
@@ -79,8 +79,8 @@ export default function MemoryGame() {
                             onClick={() => handleClick(i)}
                             className={`aspect-square rounded-xl text-4xl font-bold transition-all ${
                                 flipped.includes(i) || matched.includes(i)
-                                    ? 'bg-violet-500'
-                                    : 'bg-zinc-800'
+                                    ? 'bg-[rgb(var(--accent-rgb))]'
+                                    : 'bg-stone-100'
                             }`}
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
@@ -92,7 +92,7 @@ export default function MemoryGame() {
 
                 <Button
                     onClick={initGame}
-                    className="w-full bg-violet-500 hover:bg-violet-600"
+                    className="w-full bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
                 >
                     <RotateCcw className="w-4 h-4 mr-2" />
                     New Game

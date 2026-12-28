@@ -145,20 +145,20 @@ export default function TetrisGame() {
     );
 
     return (
-        <div className="bg-zinc-900/50 rounded-2xl p-8 border border-zinc-800">
+        <div className="bg-white rounded-2xl p-8 border border-stone-200">
             <div className="max-w-md mx-auto">
                 <div className="text-center mb-4">
-                    <h2 className="text-2xl font-bold text-white mb-2">Tetris</h2>
-                    <p className="text-zinc-400">Score: {score}</p>
+                    <h2 className="text-2xl font-bold text-stone-800 mb-2">Tetris</h2>
+                    <p className="text-stone-500">Score: {score}</p>
                 </div>
 
-                <div className="bg-zinc-950 rounded-xl p-2 mb-4 mx-auto" style={{ width: 'fit-content' }}>
+                <div className="bg-stone-900 rounded-xl p-2 mb-4 mx-auto" style={{ width: 'fit-content' }}>
                     {displayBoard.map((row, y) => (
                         <div key={y} className="flex">
                             {row.map((cell, x) => (
                                 <div
                                     key={x}
-                                    className="w-6 h-6 border border-zinc-800"
+                                    className="w-6 h-6 border border-stone-200"
                                     style={{ backgroundColor: cell ? COLORS[cell - 1] : '#1a1a1a' }}
                                 />
                             ))}
@@ -167,7 +167,7 @@ export default function TetrisGame() {
                 </div>
 
                 {!gameStarted && (
-                    <Button onClick={startGame} className="w-full mb-4 bg-violet-500 hover:bg-violet-600">
+                    <Button onClick={startGame} className="w-full mb-4 bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]">
                         {gameOver ? 'Play Again' : 'Start Game'}
                     </Button>
                 )}
@@ -175,17 +175,17 @@ export default function TetrisGame() {
                 {gameStarted && (
                     <div className="grid grid-cols-3 gap-2 mb-4">
                         <div />
-                        <Button onClick={() => moveDown()} variant="outline" className="border-zinc-700">
+                        <Button onClick={() => moveDown()} variant="outline" className="border-stone-300">
                             <ArrowDown className="w-5 h-5" />
                         </Button>
                         <div />
-                        <Button onClick={() => moveHorizontal(-1)} variant="outline" className="border-zinc-700">
+                        <Button onClick={() => moveHorizontal(-1)} variant="outline" className="border-stone-300">
                             <ArrowLeft className="w-5 h-5" />
                         </Button>
-                        <Button onClick={rotate} variant="outline" className="border-zinc-700">
+                        <Button onClick={rotate} variant="outline" className="border-stone-300">
                             <RotateCw className="w-5 h-5" />
                         </Button>
-                        <Button onClick={() => moveHorizontal(1)} variant="outline" className="border-zinc-700">
+                        <Button onClick={() => moveHorizontal(1)} variant="outline" className="border-stone-300">
                             <ArrowRight className="w-5 h-5" />
                         </Button>
                     </div>

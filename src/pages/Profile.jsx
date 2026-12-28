@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { localClient } from '@/api/localClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
     Settings, Grid, Bookmark, Heart, Users, 
-    Camera, LogOut, Pencil, Check, X 
+    Camera, Pencil, Check, X 
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,7 +27,7 @@ export default function Profile() {
     useEffect(() => {
         const loadUser = async () => {
             try {
-                const userData = await base44.auth.me();
+                const userData = await localClient.auth.me();
                 setUser(userData);
                 setEditData({
                     full_name: userData.full_name || '',
@@ -35,7 +35,7 @@ export default function Profile() {
                     username: userData.username || ''
                 });
             } catch (e) {
-                base44.auth.redirectToLogin(window.location.href);
+                localClient.auth.redirectToLogin(window.location.href);
             }
         };
         loadUser();
@@ -43,7 +43,7 @@ export default function Profile() {
 
     const { data: myPosts = [] } = useQuery({
         queryKey: ['myPosts', user?.email],
-        queryFn: () => base44.entities.Post.filter({ 
+        queryFn: () => localClient.entities.Post.filter({ 
             created_by: user.email,
             type: { $ne: 'story' }
         }, '-created_date'),
@@ -53,10 +53,10 @@ export default function Profile() {
     const { data: myLikes = [] } = useQuery({
         queryKey: ['myLikes', user?.email],
         queryFn: async () => {
-            const likes = await base44.entities.Like.filter({ user_email: user.email });
+            const likes = await localClient.entities.Like.filter({ user_email: user.email });
             const postIds = likes.map(l => l.post_id);
             if (postIds.length === 0) return [];
-            const posts = await base44.entities.Post.list('-created_date', 200);
+            const posts = await localClient.entities.Post.list('-created_date', 200);
             return posts.filter(p => postIds.includes(p.id));
         },
         enabled: Boolean(user?.email)
@@ -64,22 +64,22 @@ export default function Profile() {
 
     const { data: followers = [] } = useQuery({
         queryKey: ['followers', user?.email],
-        queryFn: () => base44.entities.Follow.filter({ following_email: user.email }),
+        queryFn: () => localClient.entities.Follow.filter({ following_email: user.email }),
         enabled: Boolean(user?.email)
     });
 
     const { data: following = [] } = useQuery({
         queryKey: ['following', user?.email],
-        queryFn: () => base44.entities.Follow.filter({ follower_email: user.email }),
+        queryFn: () => localClient.entities.Follow.filter({ follower_email: user.email }),
         enabled: Boolean(user?.email)
     });
 
     const updateProfileMutation = useMutation({
         mutationFn: async (data) => {
-            await base44.auth.updateMe(data);
+            await localClient.auth.updateMe(data);
         },
         onSuccess: async () => {
-            const userData = await base44.auth.me();
+            const userData = await localClient.auth.me();
             setUser(userData);
             setIsEditing(false);
         }
@@ -95,19 +95,15 @@ export default function Profile() {
 
         setUploading(true);
         try {
-            const { file_url } = await base44.integrations.Core.UploadFile({ file });
-            await base44.auth.updateMe({ avatar: file_url });
-            const userData = await base44.auth.me();
+            const { file_url } = await localClient.integrations.Core.UploadFile({ file });
+            await localClient.auth.updateMe({ avatar: file_url });
+            const userData = await localClient.auth.me();
             setUser(userData);
         } catch (error) {
             console.error('Upload failed', error);
         } finally {
             setUploading(false);
         }
-    };
-
-    const handleLogout = () => {
-        base44.auth.logout();
     };
 
     const formatNumber = (num) => {
@@ -122,25 +118,26 @@ export default function Profile() {
 
     if (!user) {
         return (
-            <div className="min-h-screen bg-[#0A0A0B] flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
+            <div className="min-h-screen bg-[var(--bg-main)] flex items-center justify-center">
+                <div className="w-8 h-8 border-2 border-[rgb(var(--accent-rgb))] border-t-transparent rounded-full animate-spin" />
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-[#0A0A0B]">
+        <div className="min-h-screen bg-[var(--bg-main)]">
             {/* Header */}
-            <header className="sticky top-0 z-40 bg-[#0A0A0B]/80 backdrop-blur-xl border-b border-white/5 p-4">
+            <header className="sticky top-0 z-40 bg-[rgb(var(--bg-rgb)/0.85)] backdrop-blur-xl border-b border-stone-200 p-4">
                 <div className="max-w-4xl mx-auto flex items-center justify-between">
-                    <h1 className="text-xl font-bold text-white">Profile</h1>
+                    <h1 className="text-xl font-bold text-stone-800">Profile</h1>
                     <div className="flex items-center gap-2">
-                        <button 
-                            onClick={handleLogout}
-                            className="p-2 hover:bg-zinc-800 rounded-xl text-zinc-400 hover:text-white"
+                        <Link
+                            to={createPageUrl('Settings')}
+                            className="p-2 hover:bg-stone-100 rounded-xl text-stone-500 hover:text-stone-800"
+                            aria-label="Settings"
                         >
-                            <LogOut className="w-5 h-5" />
-                        </button>
+                            <Settings className="w-5 h-5" />
+                        </Link>
                     </div>
                 </div>
             </header>
@@ -157,7 +154,7 @@ export default function Profile() {
                             onChange={handleAvatarUpload}
                             className="hidden"
                         />
-                        <div className="w-28 h-28 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 p-1">
+                        <div className="w-28 h-28 rounded-full bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] p-1">
                             {user.avatar ? (
                                 <img
                                     src={user.avatar}
@@ -165,7 +162,7 @@ export default function Profile() {
                                     className="w-full h-full rounded-full object-cover"
                                 />
                             ) : (
-                                <div className="w-full h-full rounded-full bg-zinc-900 flex items-center justify-center text-3xl font-bold text-white">
+                                <div className="w-full h-full rounded-full bg-white flex items-center justify-center text-3xl font-bold text-stone-800">
                                     {user.username?.[0]?.toUpperCase() || user.full_name?.[0] || user.email?.[0]?.toUpperCase()}
                                 </div>
                             )}
@@ -173,12 +170,12 @@ export default function Profile() {
                         <button
                             onClick={() => fileInputRef.current?.click()}
                             disabled={uploading}
-                            className="absolute bottom-0 right-0 p-2 bg-violet-500 rounded-full hover:bg-violet-600 transition-colors"
+                            className="absolute bottom-0 right-0 p-2 bg-[rgb(var(--accent-rgb))] rounded-full hover:bg-[rgb(var(--accent-dark-rgb))] transition-colors"
                         >
                             {uploading ? (
-                                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                <div className="w-4 h-4 border-2 border-stone-700 border-t-transparent rounded-full animate-spin" />
                             ) : (
-                                <Camera className="w-4 h-4 text-white" />
+                                <Camera className="w-4 h-4 text-stone-800" />
                             )}
                         </button>
                     </div>
@@ -191,26 +188,26 @@ export default function Profile() {
                                     value={editData.username}
                                     onChange={(e) => setEditData({...editData, username: e.target.value})}
                                     placeholder="Username"
-                                    className="bg-zinc-800 border-zinc-700 text-white"
+                                    className="bg-stone-100 border-stone-300 text-stone-800"
                                 />
                                 <Input
                                     value={editData.full_name}
                                     onChange={(e) => setEditData({...editData, full_name: e.target.value})}
                                     placeholder="Your name"
-                                    className="bg-zinc-800 border-zinc-700 text-white"
+                                    className="bg-stone-100 border-stone-300 text-stone-800"
                                 />
                                 <Textarea
                                     value={editData.bio}
                                     onChange={(e) => setEditData({...editData, bio: e.target.value})}
                                     placeholder="Tell us about yourself..."
-                                    className="bg-zinc-800 border-zinc-700 text-white"
+                                    className="bg-stone-100 border-stone-300 text-stone-800"
                                 />
                                 <div className="flex gap-2">
                                     <Button
                                         onClick={handleSave}
                                         disabled={updateProfileMutation.isLoading}
                                         size="sm"
-                                        className="bg-violet-500 hover:bg-violet-600"
+                                        className="bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
                                     >
                                         <Check className="w-4 h-4 mr-1" />
                                         Save
@@ -219,7 +216,7 @@ export default function Profile() {
                                         onClick={() => setIsEditing(false)}
                                         size="sm"
                                         variant="outline"
-                                        className="border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+                                        className="border-stone-300 text-stone-700 hover:bg-stone-100"
                                     >
                                         <X className="w-4 h-4 mr-1" />
                                         Cancel
@@ -229,19 +226,19 @@ export default function Profile() {
                         ) : (
                             <>
                                 <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
-                                    <h2 className="text-2xl font-bold text-white">
+                                    <h2 className="text-2xl font-bold text-stone-800">
                                         {user.username || user.full_name || 'Anonymous'}
                                     </h2>
                                     <button
                                         onClick={() => setIsEditing(true)}
-                                        className="p-1.5 hover:bg-zinc-800 rounded-lg"
+                                        className="p-1.5 hover:bg-stone-100 rounded-lg"
                                     >
-                                        <Pencil className="w-4 h-4 text-zinc-400" />
+                                        <Pencil className="w-4 h-4 text-stone-500" />
                                     </button>
                                 </div>
-                                <p className="text-zinc-400 mb-4">@{user.username || user.email?.split('@')[0]}</p>
+                                <p className="text-stone-500 mb-4">@{user.username || user.email?.split('@')[0]}</p>
                                 {user.bio && (
-                                    <p className="text-zinc-300 mb-4 max-w-md">{user.bio}</p>
+                                    <p className="text-stone-700 mb-4 max-w-md">{user.bio}</p>
                                 )}
                             </>
                         )}
@@ -249,20 +246,20 @@ export default function Profile() {
                         {/* Stats */}
                         <div className="flex items-center justify-center md:justify-start gap-6 mt-4">
                             <div className="text-center">
-                                <p className="text-xl font-bold text-white">{myPosts.length}</p>
-                                <p className="text-xs text-zinc-500">Posts</p>
+                                <p className="text-xl font-bold text-stone-800">{myPosts.length}</p>
+                                <p className="text-xs text-stone-500">Posts</p>
                             </div>
                             <div className="text-center">
-                                <p className="text-xl font-bold text-white">{formatNumber(followers.length)}</p>
-                                <p className="text-xs text-zinc-500">Followers</p>
+                                <p className="text-xl font-bold text-stone-800">{formatNumber(followers.length)}</p>
+                                <p className="text-xs text-stone-500">Followers</p>
                             </div>
                             <div className="text-center">
-                                <p className="text-xl font-bold text-white">{formatNumber(following.length)}</p>
-                                <p className="text-xs text-zinc-500">Following</p>
+                                <p className="text-xl font-bold text-stone-800">{formatNumber(following.length)}</p>
+                                <p className="text-xs text-stone-500">Following</p>
                             </div>
                             <div className="text-center">
-                                <p className="text-xl font-bold text-white">{formatNumber(totalViews)}</p>
-                                <p className="text-xs text-zinc-500">Views</p>
+                                <p className="text-xl font-bold text-stone-800">{formatNumber(totalViews)}</p>
+                                <p className="text-xs text-stone-500">Views</p>
                             </div>
                         </div>
                     </div>
@@ -271,17 +268,17 @@ export default function Profile() {
 
             {/* Content Tabs */}
             <Tabs defaultValue="posts" className="max-w-7xl mx-auto px-4 pb-20">
-                <TabsList className="w-full max-w-md mx-auto bg-zinc-900/50 rounded-xl p-1 mb-6">
+                <TabsList className="w-full max-w-md mx-auto bg-white rounded-xl p-1 mb-6">
                     <TabsTrigger 
                         value="posts" 
-                        className="flex-1 rounded-lg data-[state=active]:bg-violet-500 data-[state=active]:text-white"
+                        className="flex-1 rounded-lg data-[state=active]:bg-[rgb(var(--accent-rgb))] data-[state=active]:text-white"
                     >
                         <Grid className="w-4 h-4 mr-2" />
                         Posts
                     </TabsTrigger>
                     <TabsTrigger 
                         value="liked"
-                        className="flex-1 rounded-lg data-[state=active]:bg-violet-500 data-[state=active]:text-white"
+                        className="flex-1 rounded-lg data-[state=active]:bg-[rgb(var(--accent-rgb))] data-[state=active]:text-white"
                     >
                         <Heart className="w-4 h-4 mr-2" />
                         Liked
@@ -291,12 +288,12 @@ export default function Profile() {
                 <TabsContent value="posts">
                     {myPosts.length === 0 ? (
                         <div className="text-center py-20">
-                            <div className="w-16 h-16 rounded-full bg-zinc-800 flex items-center justify-center mx-auto mb-4">
-                                <Grid className="w-6 h-6 text-zinc-600" />
+                            <div className="w-16 h-16 rounded-full bg-stone-100 flex items-center justify-center mx-auto mb-4">
+                                <Grid className="w-6 h-6 text-stone-400" />
                             </div>
-                            <p className="text-zinc-500 mb-4">No posts yet</p>
+                            <p className="text-stone-500 mb-4">No posts yet</p>
                             <Link to={createPageUrl('Create')}>
-                                <Button className="bg-violet-500 hover:bg-violet-600">
+                                <Button className="bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]">
                                     Create your first post
                                 </Button>
                             </Link>
@@ -319,10 +316,10 @@ export default function Profile() {
                 <TabsContent value="liked">
                     {myLikes.length === 0 ? (
                         <div className="text-center py-20">
-                            <div className="w-16 h-16 rounded-full bg-zinc-800 flex items-center justify-center mx-auto mb-4">
-                                <Heart className="w-6 h-6 text-zinc-600" />
+                            <div className="w-16 h-16 rounded-full bg-stone-100 flex items-center justify-center mx-auto mb-4">
+                                <Heart className="w-6 h-6 text-stone-400" />
                             </div>
-                            <p className="text-zinc-500">No liked posts yet</p>
+                            <p className="text-stone-500">No liked posts yet</p>
                         </div>
                     ) : (
                         <div className="columns-2 md:columns-3 lg:columns-4 gap-4">

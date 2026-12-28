@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { localClient } from '@/api/localClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, CheckCircle2, Circle, Clock, AlertCircle, Trash2, Edit2, Calendar as CalendarIcon, List, Timer } from 'lucide-react';
@@ -32,10 +32,10 @@ export default function Tasks() {
     useEffect(() => {
         const loadUser = async () => {
             try {
-                const userData = await base44.auth.me();
+                const userData = await localClient.auth.me();
                 setUser(userData);
             } catch (e) {
-                base44.auth.redirectToLogin(window.location.href);
+                localClient.auth.redirectToLogin(window.location.href);
             }
         };
         loadUser();
@@ -43,12 +43,12 @@ export default function Tasks() {
 
     const { data: tasks = [] } = useQuery({
         queryKey: ['tasks', user?.email],
-        queryFn: () => base44.entities.Task.filter({ created_by: user.email }, '-created_date'),
+        queryFn: () => localClient.entities.Task.filter({ created_by: user.email }, '-created_date'),
         enabled: !!user?.email
     });
 
     const createMutation = useMutation({
-        mutationFn: (data) => base44.entities.Task.create(data),
+        mutationFn: (data) => localClient.entities.Task.create(data),
         onSuccess: () => {
             queryClient.invalidateQueries(['tasks']);
             setShowDialog(false);
@@ -57,7 +57,7 @@ export default function Tasks() {
     });
 
     const updateMutation = useMutation({
-        mutationFn: ({ id, data }) => base44.entities.Task.update(id, data),
+        mutationFn: ({ id, data }) => localClient.entities.Task.update(id, data),
         onSuccess: () => {
             queryClient.invalidateQueries(['tasks']);
             setShowDialog(false);
@@ -66,7 +66,7 @@ export default function Tasks() {
     });
 
     const deleteMutation = useMutation({
-        mutationFn: (id) => base44.entities.Task.delete(id),
+        mutationFn: (id) => localClient.entities.Task.delete(id),
         onSuccess: () => queryClient.invalidateQueries(['tasks'])
     });
 
@@ -106,10 +106,10 @@ export default function Tasks() {
     };
 
     const priorityColors = {
-        low: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-        medium: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
-        high: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
-        urgent: 'bg-red-500/20 text-red-400 border-red-500/30'
+        low: 'bg-[rgb(var(--accent-rgb)/0.2)] text-[rgb(var(--accent-rgb))] border-[rgb(var(--accent-rgb)/0.3)]',
+        medium: 'bg-amber-500/20 text-amber-600 border-amber-500/30',
+        high: 'bg-orange-500/20 text-orange-600 border-orange-500/30',
+        urgent: 'bg-red-600/20 text-red-600 border-red-500/30'
     };
 
     const priorityIcons = {
@@ -140,13 +140,13 @@ export default function Tasks() {
         : tasks;
 
     return (
-        <div className="min-h-screen bg-[#0A0A0B] py-6 px-4">
+        <div className="min-h-screen bg-[var(--bg-main)] py-6 px-4">
             <div className="max-w-4xl mx-auto">
                 {/* Header */}
                 <div className="flex items-center justify-between mb-8">
                     <div>
-                        <h1 className="text-2xl font-bold text-white mb-1">Tasks</h1>
-                        <p className="text-zinc-500 text-sm">
+                        <h1 className="text-2xl font-bold text-stone-800 mb-1">Tasks</h1>
+                        <p className="text-stone-500 text-sm">
                             {urgentTasks.length} active tasks
                         </p>
                     </div>
@@ -154,18 +154,18 @@ export default function Tasks() {
                         <Button
                             onClick={() => setShowPomodoro(!showPomodoro)}
                             variant="outline"
-                            className={`border-zinc-700 hover:bg-zinc-800 rounded-xl text-zinc-300 ${
-                                showPomodoro ? 'bg-zinc-800' : ''
+                            className={`border-stone-300 hover:bg-stone-100 rounded-xl text-stone-700 ${
+                                showPomodoro ? 'bg-stone-100' : ''
                             }`}
                             style={showPomodoro ? { 
-                                color: `rgb(var(--theme-primary))`,
-                                borderColor: `rgba(var(--theme-primary), 0.3)`
+                                color: `rgb(var(--accent-rgb))`,
+                                borderColor: `rgba(var(--accent-rgb), 0.3)`
                             } : {}}
                         >
                             <Timer className="w-4 h-4 mr-2" />
                             <span className="text-sm font-medium">Pomodoro</span>
                         </Button>
-                        <div className="flex bg-zinc-900/50 rounded-xl p-1 border border-zinc-800">
+                        <div className="flex bg-white rounded-xl p-1 border border-stone-200">
                             <button
                                 onClick={() => {
                                     setViewMode('list');
@@ -173,11 +173,11 @@ export default function Tasks() {
                                 }}
                                 className={`p-2 rounded-lg transition-colors ${
                                     viewMode === 'list' 
-                                        ? 'text-white' 
-                                        : 'text-zinc-500 hover:text-white'
+                                        ? 'text-stone-800' 
+                                        : 'text-stone-500 hover:text-stone-800'
                                 }`}
                                 style={viewMode === 'list' ? { 
-                                    backgroundColor: `rgb(var(--theme-primary))`
+                                    backgroundColor: `rgb(var(--accent-rgb))`
                                 } : {}}
                             >
                                 <List className="w-4 h-4" />
@@ -186,11 +186,11 @@ export default function Tasks() {
                                 onClick={() => setViewMode('calendar')}
                                 className={`p-2 rounded-lg transition-colors ${
                                     viewMode === 'calendar' 
-                                        ? 'text-white' 
-                                        : 'text-zinc-500 hover:text-white'
+                                        ? 'text-stone-800' 
+                                        : 'text-stone-500 hover:text-stone-800'
                                 }`}
                                 style={viewMode === 'calendar' ? { 
-                                    backgroundColor: `rgb(var(--theme-primary))`
+                                    backgroundColor: `rgb(var(--accent-rgb))`
                                 } : {}}
                             >
                                 <CalendarIcon className="w-4 h-4" />
@@ -201,9 +201,9 @@ export default function Tasks() {
                                 resetForm();
                                 setShowDialog(true);
                             }}
-                            className="rounded-xl text-white"
+                            className="rounded-xl text-stone-800"
                             style={{ 
-                                backgroundColor: `rgb(var(--theme-primary))`,
+                                backgroundColor: `rgb(var(--accent-rgb))`,
                             }}
                             onMouseEnter={(e) => e.target.style.opacity = '0.9'}
                             onMouseLeave={(e) => e.target.style.opacity = '1'}
@@ -236,16 +236,16 @@ export default function Tasks() {
                 {/* Day Filter */}
                 {selectedDay && viewMode === 'list' && (
                     <div className="mb-4 flex items-center justify-between rounded-xl p-3 border" style={{
-                        backgroundColor: `rgba(var(--theme-primary), 0.1)`,
-                        borderColor: `rgba(var(--theme-primary), 0.3)`
+                        backgroundColor: `rgba(var(--accent-rgb), 0.1)`,
+                        borderColor: `rgba(var(--accent-rgb), 0.3)`
                     }}>
-                        <span className="text-sm" style={{ color: `rgb(var(--theme-primary))` }}>
+                        <span className="text-sm" style={{ color: `rgb(var(--accent-rgb))` }}>
                             Showing tasks for {format(selectedDay, 'MMMM d, yyyy')}
                         </span>
                         <button
                             onClick={() => setSelectedDay(null)}
                             className="text-xs underline"
-                            style={{ color: `rgb(var(--theme-primary))` }}
+                            style={{ color: `rgb(var(--accent-rgb))` }}
                         >
                             Clear filter
                         </button>
@@ -263,14 +263,14 @@ export default function Tasks() {
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, x: -20 }}
                                 whileHover={{ y: -2 }}
-                                className="bg-gradient-to-br from-zinc-900/80 to-zinc-900/50 backdrop-blur-sm rounded-2xl p-5 border border-zinc-700/50 transition-all"
+                                className="bg-white rounded-2xl p-5 border border-stone-200 transition-all"
                                 style={task.status !== 'done' ? {
                                     borderColor: 'rgb(39, 39, 42)'
                                 } : {}}
                                 onMouseEnter={(e) => {
                                     if (task.status !== 'done') {
-                                        e.currentTarget.style.borderColor = `rgba(var(--theme-primary), 0.3)`;
-                                        e.currentTarget.style.boxShadow = `0 20px 25px -5px rgba(var(--theme-primary), 0.05)`;
+                                        e.currentTarget.style.borderColor = `rgba(var(--accent-rgb), 0.3)`;
+                                        e.currentTarget.style.boxShadow = `0 20px 25px -5px rgba(var(--accent-rgb), 0.05)`;
                                     }
                                 }}
                                 onMouseLeave={(e) => {
@@ -286,20 +286,20 @@ export default function Tasks() {
                                         className="mt-1"
                                     >
                                         {task.status === 'done' ? (
-                                            <CheckCircle2 className="w-5 h-5 text-green-500" />
+                                            <CheckCircle2 className="w-5 h-5 text-[rgb(var(--accent-rgb))]" />
                                         ) : (
-                                            <Circle className="w-5 h-5 text-zinc-600 hover:text-zinc-400" />
+                                            <Circle className="w-5 h-5 text-stone-400 hover:text-stone-500" />
                                         )}
                                     </button>
                                     
                                     <div className="flex-1 min-w-0">
                                         <h3 className={`font-medium mb-1 ${
-                                            task.status === 'done' ? 'text-zinc-600 line-through' : 'text-white'
+                                            task.status === 'done' ? 'text-stone-400 line-through' : 'text-stone-800'
                                         }`}>
                                             {task.title}
                                         </h3>
                                         {task.description && (
-                                            <p className="text-sm text-zinc-500 mb-2">{task.description}</p>
+                                            <p className="text-sm text-stone-500 mb-2">{task.description}</p>
                                         )}
                                         <div className="flex items-center gap-2 flex-wrap">
                                             <span className={`text-xs px-2 py-1 rounded-lg border flex items-center gap-1 ${priorityColors[task.priority]}`}>
@@ -307,7 +307,7 @@ export default function Tasks() {
                                                 {task.priority}
                                             </span>
                                             {task.due_date && (
-                                                <span className="text-xs text-zinc-500">
+                                                <span className="text-xs text-stone-500">
                                                     Due {format(new Date(task.due_date), 'MMM d')}
                                                 </span>
                                             )}
@@ -317,13 +317,13 @@ export default function Tasks() {
                                     <div className="flex gap-2">
                                         <button
                                             onClick={() => handleEdit(task)}
-                                            className="p-2 hover:bg-zinc-800 rounded-lg text-zinc-500 hover:text-white transition-colors"
+                                            className="p-2 hover:bg-stone-100 rounded-lg text-stone-500 hover:text-stone-800 transition-colors"
                                         >
                                             <Edit2 className="w-4 h-4" />
                                         </button>
                                         <button
                                             onClick={() => deleteMutation.mutate(task.id)}
-                                            className="p-2 hover:bg-red-500/20 rounded-lg text-zinc-500 hover:text-red-400 transition-colors"
+                                            className="p-2 hover:bg-red-600/20 rounded-lg text-stone-500 hover:text-red-600 transition-colors"
                                         >
                                             <Trash2 className="w-4 h-4" />
                                         </button>
@@ -336,8 +336,8 @@ export default function Tasks() {
                 )}
 
                 {displayTasks.length === 0 && viewMode === 'list' && selectedDay && (
-                    <div className="text-center py-12 bg-zinc-900/30 rounded-xl border border-zinc-800">
-                        <p className="text-zinc-500">No tasks for this day</p>
+                    <div className="text-center py-12 bg-white rounded-xl border border-stone-200">
+                        <p className="text-stone-500">No tasks for this day</p>
                     </div>
                 )}
 
@@ -348,21 +348,21 @@ export default function Tasks() {
                         className="text-center py-20"
                     >
                         <div className="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-4 border" style={{
-                            background: `linear-gradient(to bottom right, rgba(var(--theme-primary), 0.2), rgba(var(--theme-secondary), 0.2))`,
-                            borderColor: `rgba(var(--theme-primary), 0.3)`
+                            background: `rgba(var(--accent-rgb), 0.12)`,
+                            borderColor: `rgba(var(--accent-rgb), 0.3)`
                         }}>
-                            <CheckCircle2 className="w-10 h-10" style={{ color: `rgb(var(--theme-primary))` }} />
+                            <CheckCircle2 className="w-10 h-10" style={{ color: `rgb(var(--accent-rgb))` }} />
                         </div>
-                        <h3 className="text-xl font-bold text-white mb-2">All Clear! ✨</h3>
-                        <p className="text-zinc-400 text-sm mb-6">You're all caught up. Create a new task to stay organized!</p>
+                        <h3 className="text-xl font-bold text-stone-800 mb-2">All Clear! ✨</h3>
+                        <p className="text-stone-500 text-sm mb-6">You're all caught up. Create a new task to stay organized!</p>
                         <Button
                             onClick={() => {
                                 resetForm();
                                 setShowDialog(true);
                             }}
-                            className="text-white"
+                            className="text-stone-800"
                             style={{
-                                background: `linear-gradient(to right, rgb(var(--theme-primary)), rgb(var(--theme-secondary)))`
+                                background: `rgb(var(--accent-rgb))`
                             }}
                         >
                             <Plus className="w-4 h-4 mr-2" />
@@ -373,7 +373,7 @@ export default function Tasks() {
 
                 {/* Create/Edit Dialog */}
                 <Dialog open={showDialog} onOpenChange={setShowDialog}>
-                    <DialogContent className="bg-zinc-900 border-zinc-800 text-white">
+                    <DialogContent className="bg-white border-stone-200 text-stone-800">
                         <DialogHeader>
                             <DialogTitle>{editingTask ? 'Edit Task' : 'New Task'}</DialogTitle>
                         </DialogHeader>
@@ -383,7 +383,7 @@ export default function Tasks() {
                                     placeholder="Task title"
                                     value={formData.title}
                                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                                    className="bg-zinc-800 border-zinc-700 text-white"
+                                    className="bg-stone-100 border-stone-300 text-stone-800"
                                 />
                             </div>
                             <div>
@@ -391,7 +391,7 @@ export default function Tasks() {
                                     placeholder="Description (optional)"
                                     value={formData.description}
                                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                                    className="bg-zinc-800 border-zinc-700 text-white"
+                                    className="bg-stone-100 border-stone-300 text-stone-800"
                                 />
                             </div>
                             <div className="grid grid-cols-2 gap-4">
@@ -399,10 +399,10 @@ export default function Tasks() {
                                     value={formData.priority}
                                     onValueChange={(value) => setFormData({ ...formData, priority: value })}
                                 >
-                                    <SelectTrigger className="bg-zinc-800 border-zinc-700 text-white">
+                                    <SelectTrigger className="bg-stone-100 border-stone-300 text-stone-800">
                                         <SelectValue />
                                     </SelectTrigger>
-                                    <SelectContent className="bg-zinc-800 border-zinc-700">
+                                    <SelectContent className="bg-stone-100 border-stone-300">
                                         <SelectItem value="low">Low</SelectItem>
                                         <SelectItem value="medium">Medium</SelectItem>
                                         <SelectItem value="high">High</SelectItem>
@@ -413,7 +413,7 @@ export default function Tasks() {
                                     type="date"
                                     value={formData.due_date}
                                     onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
-                                    className="bg-zinc-800 border-zinc-700 text-white"
+                                    className="bg-stone-100 border-stone-300 text-stone-800"
                                 />
                             </div>
                             <div className="flex gap-3 pt-4">
@@ -423,16 +423,16 @@ export default function Tasks() {
                                         resetForm();
                                     }}
                                     variant="outline"
-                                    className="flex-1 border-zinc-700 hover:bg-zinc-800"
+                                    className="flex-1 border-stone-300 hover:bg-stone-100"
                                 >
                                     Cancel
                                 </Button>
                                 <Button
                                     onClick={handleSubmit}
                                     disabled={!formData.title}
-                                    className="flex-1 text-white"
+                                    className="flex-1 text-stone-800"
                                     style={{
-                                        backgroundColor: `rgb(var(--theme-primary))`
+                                        backgroundColor: `rgb(var(--accent-rgb))`
                                     }}
                                     onMouseEnter={(e) => e.target.style.opacity = '0.9'}
                                     onMouseLeave={(e) => e.target.style.opacity = '1'}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { base44 } from '@/api/base44Client';
+import { localClient } from '@/api/localClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { Send, ArrowLeft, Image as ImageIcon, Phone, Video, Gamepad2 } from 'lucide-react';
@@ -35,10 +35,10 @@ export default function Messages() {
     useEffect(() => {
         const loadUser = async () => {
             try {
-                const userData = await base44.auth.me();
+                const userData = await localClient.auth.me();
                 setUser(userData);
             } catch (e) {
-                base44.auth.redirectToLogin(window.location.href);
+                localClient.auth.redirectToLogin(window.location.href);
             }
         };
         loadUser();
@@ -47,11 +47,11 @@ export default function Messages() {
     const { data: messages = [] } = useQuery({
         queryKey: ['messages', user?.email, friendEmail],
         queryFn: async () => {
-            const sent = await base44.entities.Message.filter({ 
+            const sent = await localClient.entities.Message.filter({ 
                 from_email: user.email, 
                 to_email: friendEmail 
             });
-            const received = await base44.entities.Message.filter({ 
+            const received = await localClient.entities.Message.filter({ 
                 from_email: friendEmail, 
                 to_email: user.email 
             });
@@ -66,7 +66,7 @@ export default function Messages() {
     const { data: friendData } = useQuery({
         queryKey: ['friend-data', friendEmail],
         queryFn: async () => {
-            const users = await base44.entities.User.filter({ email: friendEmail });
+            const users = await localClient.entities.User.filter({ email: friendEmail });
             return users[0];
         },
         enabled: Boolean(friendEmail)
@@ -76,7 +76,7 @@ export default function Messages() {
         queryKey: ['game-sessions', user?.email, friendEmail],
         queryFn: async () => {
             if (!user?.email) return [];
-            const sessions = await base44.entities.GameSession.list('-created_date', 50);
+            const sessions = await localClient.entities.GameSession.list('-created_date', 50);
             return sessions.filter(s => 
                 (s.player1_email === user.email && s.player2_email === friendEmail) ||
                 (s.player2_email === user.email && s.player1_email === friendEmail)
@@ -88,14 +88,14 @@ export default function Messages() {
 
     const sendMessageMutation = useMutation({
         mutationFn: ({ content, image_url }) => {
-            base44.entities.Message.create({
+            localClient.entities.Message.create({
                 from_email: user.email,
                 to_email: friendEmail,
                 content,
                 image_url
             });
             // Create notification
-            base44.entities.Notification.create({
+            localClient.entities.Notification.create({
                 user_email: friendEmail,
                 type: 'message',
                 title: `New message from ${user.username || user.full_name || user.email}`,
@@ -130,7 +130,7 @@ export default function Messages() {
 
         setUploading(true);
         try {
-            const { file_url } = await base44.integrations.Core.UploadFile({ file });
+            const { file_url } = await localClient.integrations.Core.UploadFile({ file });
             setSelectedImage(file_url);
         } catch (error) {
             console.error('Upload failed', error);
@@ -149,7 +149,7 @@ export default function Messages() {
     };
 
     const sendGameInvite = async (gameType) => {
-        const session = await base44.entities.GameSession.create({
+        const session = await localClient.entities.GameSession.create({
             game_type: gameType,
             player1_email: user.email,
             player2_email: friendEmail,
@@ -157,7 +157,7 @@ export default function Messages() {
             game_state: {}
         });
 
-        await base44.entities.Notification.create({
+        await localClient.entities.Notification.create({
             user_email: friendEmail,
             type: 'game_invite',
             title: 'Game Invitation',
@@ -171,13 +171,13 @@ export default function Messages() {
     };
 
     const acceptGameInvite = async (sessionId) => {
-        await base44.entities.GameSession.update(sessionId, { status: 'in_progress' });
+        await localClient.entities.GameSession.update(sessionId, { status: 'in_progress' });
         queryClient.invalidateQueries(['game-sessions']);
         navigate(createPageUrl('GamePlay') + `?session=${sessionId}`);
     };
 
     const declineGameInvite = async (sessionId) => {
-        await base44.entities.GameSession.update(sessionId, { status: 'declined' });
+        await localClient.entities.GameSession.update(sessionId, { status: 'declined' });
         queryClient.invalidateQueries(['game-sessions']);
     };
 
@@ -194,9 +194,9 @@ export default function Messages() {
 
     if (!friendEmail) {
         return (
-            <div className="min-h-screen bg-[#0A0A0B] flex items-center justify-center">
+            <div className="min-h-screen bg-[var(--bg-main)] flex items-center justify-center">
                 <div className="text-center">
-                    <p className="text-zinc-500 mb-4">No conversation selected</p>
+                    <p className="text-stone-500 mb-4">No conversation selected</p>
                     <Button onClick={() => navigate(createPageUrl('Friends'))}>
                         Go to Friends
                     </Button>
@@ -206,22 +206,22 @@ export default function Messages() {
     }
 
     return (
-        <div className="flex flex-col h-screen bg-[#0A0A0B]">
+        <div className="flex flex-col h-screen bg-[var(--bg-main)]">
             {/* Header */}
-            <div className="bg-zinc-900/80 backdrop-blur-xl border-b border-zinc-800 p-4 flex items-center justify-between">
+            <div className="bg-white backdrop-blur-xl border-b border-stone-200 p-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                     <button
                         onClick={() => navigate(createPageUrl('Friends'))}
-                        className="p-2 hover:bg-zinc-800 rounded-lg"
+                        className="p-2 hover:bg-stone-100 rounded-lg"
                     >
-                        <ArrowLeft className="w-5 h-5 text-white" />
+                        <ArrowLeft className="w-5 h-5 text-stone-800" />
                     </button>
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-sm font-bold">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center text-sm font-bold text-white">
                         {friendData?.username?.[0]?.toUpperCase() || friendData?.full_name?.[0] || friendEmail?.[0]?.toUpperCase() || 'U'}
                     </div>
                     <div>
-                        <p className="text-white font-medium">{friendData?.username || friendData?.full_name || friendEmail}</p>
-                        <p className="text-xs text-zinc-500">@{friendData?.username || friendEmail?.split('@')[0]}</p>
+                        <p className="text-stone-800 font-medium">{friendData?.username || friendData?.full_name || friendEmail}</p>
+                        <p className="text-xs text-stone-500">@{friendData?.username || friendEmail?.split('@')[0]}</p>
                     </div>
                 </div>
                 <div className="flex gap-2">
@@ -229,7 +229,7 @@ export default function Messages() {
                         size="icon"
                         variant="ghost"
                         onClick={async () => {
-                            const call = await base44.entities.Call.create({
+                            const call = await localClient.entities.Call.create({
                                 caller_email: user.email,
                                 receiver_email: friendEmail,
                                 status: 'ringing'
@@ -237,7 +237,7 @@ export default function Messages() {
                             setActiveCallId(call.id);
                             setShowCall(true);
                             
-                            await base44.entities.Notification.create({
+                            await localClient.entities.Notification.create({
                                 user_email: friendEmail,
                                 type: 'call',
                                 title: 'Incoming Call',
@@ -246,9 +246,9 @@ export default function Messages() {
                                 action_url: `/Messages?friend=${user.email}&call=${call.id}`
                             });
                         }}
-                        className="hover:bg-zinc-800"
+                        className="hover:bg-stone-100"
                     >
-                        <Video className="w-5 h-5 text-zinc-400" />
+                        <Video className="w-5 h-5 text-stone-500" />
                     </Button>
                 </div>
             </div>
@@ -266,8 +266,8 @@ export default function Messages() {
                         >
                             <div className={`max-w-[70%] rounded-2xl overflow-hidden ${
                                 isMe 
-                                    ? 'bg-violet-500' 
-                                    : 'bg-zinc-800'
+                                    ? 'bg-[rgb(var(--accent-rgb))]' 
+                                    : 'bg-stone-100'
                             }`}>
                                 {message.image_url && (
                                     <img 
@@ -277,9 +277,9 @@ export default function Messages() {
                                     />
                                 )}
                                 <div className="px-4 py-2">
-                                    <p className="text-sm text-white">{message.content}</p>
+                                    <p className={`text-sm ${isMe ? 'text-white' : 'text-stone-800'}`}>{message.content}</p>
                                     <p className={`text-[10px] mt-1 ${
-                                        isMe ? 'text-violet-200' : 'text-zinc-500'
+                                        isMe ? 'text-white/75' : 'text-stone-500'
                                     }`}>
                                         {formatTime(message.created_date)}
                                     </p>
@@ -331,7 +331,7 @@ export default function Messages() {
                         <img src={selectedImage} alt="Preview" className="h-20 rounded-lg" />
                         <button
                             onClick={() => setSelectedImage(null)}
-                            className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full text-white text-xs"
+                            className="absolute -top-2 -right-2 w-6 h-6 bg-red-600 rounded-full text-white text-xs"
                         >
                             ×
                         </button>
@@ -340,7 +340,7 @@ export default function Messages() {
             )}
 
             {/* Input */}
-            <div className="bg-zinc-900/80 backdrop-blur-xl border-t border-zinc-800 p-4">
+            <div className="bg-white backdrop-blur-xl border-t border-stone-200 p-4">
                 <div className="flex gap-3">
                     <input
                         ref={fileInputRef}
@@ -354,21 +354,21 @@ export default function Messages() {
                             <Button
                                 size="icon"
                                 variant="ghost"
-                                className="hover:bg-zinc-800"
+                                className="hover:bg-stone-100"
                             >
-                                <Gamepad2 className="w-5 h-5 text-zinc-400" />
+                                <Gamepad2 className="w-5 h-5 text-stone-500" />
                             </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent className="bg-zinc-800 border-zinc-700">
+                        <DropdownMenuContent className="bg-stone-100 border-stone-300">
                             <DropdownMenuItem
                                 onClick={() => sendGameInvite('tictactoe')}
-                                className="text-white hover:bg-zinc-700"
+                                className="text-stone-800 hover:bg-stone-200"
                             >
                                 ⭕ Tic Tac Toe
                             </DropdownMenuItem>
                             <DropdownMenuItem
                                 onClick={() => sendGameInvite('connect4')}
-                                className="text-white hover:bg-zinc-700"
+                                className="text-stone-800 hover:bg-stone-200"
                             >
                                 🔴 Connect 4
                             </DropdownMenuItem>
@@ -379,21 +379,21 @@ export default function Messages() {
                         variant="ghost"
                         onClick={() => fileInputRef.current?.click()}
                         disabled={uploading}
-                        className="hover:bg-zinc-800"
+                        className="hover:bg-stone-100"
                     >
-                        <ImageIcon className="w-5 h-5 text-zinc-400" />
+                        <ImageIcon className="w-5 h-5 text-stone-500" />
                     </Button>
                     <Input
                         value={messageText}
                         onChange={(e) => setMessageText(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                         placeholder="Type a message..."
-                        className="bg-zinc-800 border-zinc-700 text-white"
+                        className="bg-stone-100 border-stone-300 text-stone-800"
                     />
                     <Button
                         onClick={handleSend}
                         disabled={(!messageText.trim() && !selectedImage) || sendMessageMutation.isLoading}
-                        className="bg-violet-500 hover:bg-violet-600"
+                        className="bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
                     >
                         <Send className="w-4 h-4" />
                     </Button>

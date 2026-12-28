@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { base44 } from '@/api/base44Client';
+import { localClient } from '@/api/localClient';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
     Upload, Video, Image, Clock, X, Sparkles, 
@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Label } from '@/components/ui/label';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '../utils';
+import { toast } from 'sonner';
 
 const categories = [
     'lifestyle', 'tech', 'travel', 'food', 'fashion', 
@@ -47,10 +48,10 @@ export default function Create() {
     useEffect(() => {
         const loadUser = async () => {
             try {
-                const userData = await base44.auth.me();
+                const userData = await localClient.auth.me();
                 setUser(userData);
             } catch (e) {
-                base44.auth.redirectToLogin(window.location.href);
+                localClient.auth.redirectToLogin(window.location.href);
             }
         };
         loadUser();
@@ -84,14 +85,15 @@ export default function Create() {
         if (!mediaFile || !user) return;
 
         setPublishing(true);
-        
+
+        try {
         // Upload media
-        const { file_url: mediaUrl } = await base44.integrations.Core.UploadFile({ file: mediaFile });
+        const { file_url: mediaUrl } = await localClient.integrations.Core.UploadFile({ file: mediaFile });
         
         // Upload thumbnail if exists
         let thumbnailUrl = null;
         if (thumbnailFile) {
-            const { file_url } = await base44.integrations.Core.UploadFile({ file: thumbnailFile });
+            const { file_url } = await localClient.integrations.Core.UploadFile({ file: thumbnailFile });
             thumbnailUrl = file_url;
         }
 
@@ -117,9 +119,13 @@ export default function Create() {
             postData.expires_at = expires.toISOString();
         }
 
-        await base44.entities.Post.create(postData);
+        await localClient.entities.Post.create(postData);
         setPublishing(false);
         navigate(createPageUrl('Home'));
+        } catch (error) {
+            setPublishing(false);
+            toast.error(error?.message || 'That post could not be published.');
+        }
     };
 
     const typeOptions = [
@@ -129,17 +135,17 @@ export default function Create() {
     ];
 
     return (
-        <div className="min-h-screen bg-[#0A0A0B] py-6 px-4">
+        <div className="min-h-screen bg-[var(--bg-main)] py-6 px-4">
             <div className="max-w-2xl mx-auto">
                 {/* Header */}
                 <div className="flex items-center justify-between mb-8">
                     <button
                         onClick={() => step > 1 ? setStep(step - 1) : navigate(-1)}
-                        className="p-2 hover:bg-zinc-800 rounded-xl transition-colors"
+                        className="p-2 hover:bg-stone-100 rounded-xl transition-colors"
                     >
-                        <ArrowLeft className="w-5 h-5 text-zinc-400" />
+                        <ArrowLeft className="w-5 h-5 text-stone-500" />
                     </button>
-                    <h1 className="text-xl font-bold text-white">Create</h1>
+                    <h1 className="text-xl font-bold text-stone-800">Create</h1>
                     <div className="w-9" />
                 </div>
 
@@ -149,7 +155,7 @@ export default function Create() {
                         <div
                             key={s}
                             className={`h-1 rounded-full transition-all ${
-                                s <= step ? 'w-10 bg-violet-500' : 'w-6 bg-zinc-800'
+                                s <= step ? 'w-10 bg-[rgb(var(--accent-rgb))]' : 'w-6 bg-stone-100'
                             }`}
                         />
                     ))}
@@ -165,7 +171,7 @@ export default function Create() {
                             exit={{ opacity: 0, x: -20 }}
                             className="space-y-4"
                         >
-                            <h2 className="text-2xl font-bold text-white mb-6">
+                            <h2 className="text-2xl font-bold text-stone-800 mb-6">
                                 What are you creating?
                             </h2>
                             
@@ -178,20 +184,20 @@ export default function Create() {
                                     }}
                                     className={`w-full p-6 rounded-2xl border-2 transition-all flex items-center gap-4 ${
                                         postType === option.value
-                                            ? 'border-violet-500 bg-violet-500/10'
-                                            : 'border-zinc-800 bg-zinc-900/50 hover:border-zinc-700'
+                                            ? 'border-[rgb(var(--accent-rgb))] bg-[rgb(var(--accent-rgb)/0.1)]'
+                                            : 'border-stone-200 bg-white hover:border-stone-300'
                                     }`}
                                     whileHover={{ scale: 1.02 }}
                                     whileTap={{ scale: 0.98 }}
                                 >
                                     <div className={`w-14 h-14 rounded-xl flex items-center justify-center ${
-                                        postType === option.value ? 'bg-violet-500' : 'bg-zinc-800'
+                                        postType === option.value ? 'bg-[rgb(var(--accent-rgb))]' : 'bg-stone-100'
                                     }`}>
-                                        <option.icon className="w-6 h-6 text-white" />
+                                        <option.icon className="w-6 h-6 text-stone-800" />
                                     </div>
                                     <div className="text-left">
-                                        <p className="font-semibold text-white">{option.label}</p>
-                                        <p className="text-sm text-zinc-500">{option.desc}</p>
+                                        <p className="font-semibold text-stone-800">{option.label}</p>
+                                        <p className="text-sm text-stone-500">{option.desc}</p>
                                     </div>
                                 </motion.button>
                             ))}
@@ -207,7 +213,7 @@ export default function Create() {
                             exit={{ opacity: 0, x: -20 }}
                             className="space-y-6"
                         >
-                            <h2 className="text-2xl font-bold text-white mb-6">
+                            <h2 className="text-2xl font-bold text-stone-800 mb-6">
                                 Upload your {postType === 'video' ? 'video' : 'image'}
                             </h2>
 
@@ -222,22 +228,22 @@ export default function Create() {
                             {!mediaPreview ? (
                                 <motion.button
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="w-full aspect-[4/3] rounded-2xl border-2 border-dashed border-zinc-700 bg-zinc-900/50 flex flex-col items-center justify-center gap-4 hover:border-violet-500/50 transition-colors"
+                                    className="w-full aspect-[4/3] rounded-2xl border-2 border-dashed border-stone-300 bg-white flex flex-col items-center justify-center gap-4 hover:border-[rgb(var(--accent-rgb)/0.5)] transition-colors"
                                     whileHover={{ scale: 1.01 }}
                                     whileTap={{ scale: 0.99 }}
                                 >
-                                    <div className="w-16 h-16 rounded-full bg-zinc-800 flex items-center justify-center">
-                                        <Upload className="w-7 h-7 text-zinc-400" />
+                                    <div className="w-16 h-16 rounded-full bg-stone-100 flex items-center justify-center">
+                                        <Upload className="w-7 h-7 text-stone-500" />
                                     </div>
                                     <div className="text-center">
-                                        <p className="font-medium text-white">Click to upload</p>
-                                        <p className="text-sm text-zinc-500 mt-1">
+                                        <p className="font-medium text-stone-800">Click to upload</p>
+                                        <p className="text-sm text-stone-500 mt-1">
                                             {postType === 'video' ? 'MP4, WebM, MOV' : 'JPG, PNG, GIF'}
                                         </p>
                                     </div>
                                 </motion.button>
                             ) : (
-                                <div className="relative rounded-2xl overflow-hidden bg-zinc-900">
+                                <div className="relative rounded-2xl overflow-hidden bg-white">
                                     {postType === 'video' ? (
                                         <video
                                             src={mediaPreview}
@@ -258,7 +264,7 @@ export default function Create() {
                                         }}
                                         className="absolute top-3 right-3 p-2 bg-black/60 backdrop-blur-sm rounded-full hover:bg-black/80"
                                     >
-                                        <X className="w-4 h-4 text-white" />
+                                        <X className="w-4 h-4 text-stone-800" />
                                     </button>
                                 </div>
                             )}
@@ -266,7 +272,7 @@ export default function Create() {
                             {/* Thumbnail for videos */}
                             {postType === 'video' && mediaPreview && (
                                 <div>
-                                    <Label className="text-sm text-zinc-400 mb-2 block">
+                                    <Label className="text-sm text-stone-500 mb-2 block">
                                         Custom Thumbnail (optional)
                                     </Label>
                                     <input
@@ -279,9 +285,9 @@ export default function Create() {
                                     {!thumbnailPreview ? (
                                         <button
                                             onClick={() => thumbnailInputRef.current?.click()}
-                                            className="w-32 h-20 rounded-xl border-2 border-dashed border-zinc-700 flex items-center justify-center hover:border-violet-500/50"
+                                            className="w-32 h-20 rounded-xl border-2 border-dashed border-stone-300 flex items-center justify-center hover:border-[rgb(var(--accent-rgb)/0.5)]"
                                         >
-                                            <Camera className="w-5 h-5 text-zinc-500" />
+                                            <Camera className="w-5 h-5 text-stone-500" />
                                         </button>
                                     ) : (
                                         <div className="relative w-32 h-20 rounded-xl overflow-hidden">
@@ -293,7 +299,7 @@ export default function Create() {
                                                 }}
                                                 className="absolute top-1 right-1 p-1 bg-black/60 rounded-full"
                                             >
-                                                <X className="w-3 h-3 text-white" />
+                                                <X className="w-3 h-3 text-stone-800" />
                                             </button>
                                         </div>
                                     )}
@@ -303,7 +309,7 @@ export default function Create() {
                             <Button
                                 onClick={() => setStep(3)}
                                 disabled={!mediaPreview}
-                                className="w-full py-6 rounded-xl bg-violet-500 hover:bg-violet-600 disabled:opacity-50"
+                                className="w-full py-6 rounded-xl bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))] disabled:opacity-50"
                             >
                                 Continue
                             </Button>
@@ -319,43 +325,43 @@ export default function Create() {
                             exit={{ opacity: 0, x: -20 }}
                             className="space-y-6"
                         >
-                            <h2 className="text-2xl font-bold text-white mb-6">
+                            <h2 className="text-2xl font-bold text-stone-800 mb-6">
                                 Add details
                             </h2>
 
                             <div className="space-y-4">
                                 <div>
-                                    <Label className="text-sm text-zinc-400 mb-2 block">Title</Label>
+                                    <Label className="text-sm text-stone-500 mb-2 block">Title</Label>
                                     <Input
                                         value={formData.title}
                                         onChange={(e) => setFormData({...formData, title: e.target.value})}
                                         placeholder="Give your post a title"
-                                        className="bg-zinc-900/50 border-zinc-800 rounded-xl py-6 text-white"
+                                        className="bg-white border-stone-200 rounded-xl py-6 text-stone-800"
                                     />
                                 </div>
 
                                 <div>
-                                    <Label className="text-sm text-zinc-400 mb-2 block">Description</Label>
+                                    <Label className="text-sm text-stone-500 mb-2 block">Description</Label>
                                     <Textarea
                                         value={formData.description}
                                         onChange={(e) => setFormData({...formData, description: e.target.value})}
                                         placeholder="Tell viewers about your content..."
-                                        className="bg-zinc-900/50 border-zinc-800 rounded-xl text-white min-h-[100px]"
+                                        className="bg-white border-stone-200 rounded-xl text-stone-800 min-h-[100px]"
                                     />
                                 </div>
 
                                 <div>
-                                    <Label className="text-sm text-zinc-400 mb-2 block">Category</Label>
+                                    <Label className="text-sm text-stone-500 mb-2 block">Category</Label>
                                     <Select
                                         value={formData.category}
                                         onValueChange={(value) => setFormData({...formData, category: value})}
                                     >
-                                        <SelectTrigger className="bg-zinc-900/50 border-zinc-800 rounded-xl py-6 text-white">
+                                        <SelectTrigger className="bg-white border-stone-200 rounded-xl py-6 text-stone-800">
                                             <SelectValue placeholder="Select a category" />
                                         </SelectTrigger>
-                                        <SelectContent className="bg-zinc-900 border-zinc-800">
+                                        <SelectContent className="bg-white border-stone-200">
                                             {categories.map((cat) => (
-                                                <SelectItem key={cat} value={cat} className="text-white capitalize">
+                                                <SelectItem key={cat} value={cat} className="text-stone-800 capitalize">
                                                     {cat}
                                                 </SelectItem>
                                             ))}
@@ -364,12 +370,12 @@ export default function Create() {
                                 </div>
 
                                 <div>
-                                    <Label className="text-sm text-zinc-400 mb-2 block">Tags</Label>
+                                    <Label className="text-sm text-stone-500 mb-2 block">Tags</Label>
                                     <Input
                                         value={formData.tags}
                                         onChange={(e) => setFormData({...formData, tags: e.target.value})}
                                         placeholder="travel, summer, vibes (comma separated)"
-                                        className="bg-zinc-900/50 border-zinc-800 rounded-xl py-6 text-white"
+                                        className="bg-white border-stone-200 rounded-xl py-6 text-stone-800"
                                     />
                                 </div>
                             </div>
@@ -377,7 +383,7 @@ export default function Create() {
                             <Button
                                 onClick={handlePublish}
                                 disabled={publishing}
-                                className="w-full py-6 rounded-xl bg-gradient-to-r from-violet-500 to-fuchsia-500 hover:from-violet-600 hover:to-fuchsia-600"
+                                className="w-full py-6 rounded-xl bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
                             >
                                 {publishing ? (
                                     <>

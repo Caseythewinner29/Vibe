@@ -21,46 +21,46 @@ export default function OrganizeReminder({ show, onClose, task }) {
                         animate={{ scale: 1, opacity: 1 }}
                         exit={{ scale: 0.9, opacity: 0 }}
                         onClick={(e) => e.stopPropagation()}
-                        className="bg-zinc-900 border border-zinc-800 rounded-2xl p-8 max-w-md w-full"
+                        className="bg-white border border-stone-200 rounded-2xl p-8 max-w-md w-full"
                     >
                         <button
                             onClick={onClose}
-                            className="absolute top-4 right-4 p-2 hover:bg-zinc-800 rounded-full transition-colors"
+                            className="absolute top-4 right-4 p-2 hover:bg-stone-100 rounded-full transition-colors"
                         >
-                            <X className="w-5 h-5 text-zinc-400" />
+                            <X className="w-5 h-5 text-stone-500" />
                         </button>
 
                         <div className="text-center mb-6">
-                            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center mx-auto mb-4">
+                            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center mx-auto mb-4">
                                 <CheckCircle2 className="w-8 h-8 text-white" />
                             </div>
-                            <h2 className="text-2xl font-bold text-white mb-2">Time to Get Organized!</h2>
-                            <p className="text-zinc-400">
+                            <h2 className="text-2xl font-bold text-stone-800 mb-2">Time to Get Organized!</h2>
+                            <p className="text-stone-500">
                                 You've watched enough videos. Let's check what needs to get done.
                             </p>
                         </div>
 
                         {task ? (
-                            <div className="bg-zinc-800/50 rounded-xl p-4 mb-6 border border-zinc-700">
-                                <p className="text-xs text-zinc-500 mb-2">Most pressing task:</p>
-                                <h3 className="text-white font-medium mb-1">{task.title}</h3>
+                            <div className="bg-stone-100 rounded-xl p-4 mb-6 border border-stone-300">
+                                <p className="text-xs text-stone-500 mb-2">Most pressing task:</p>
+                                <h3 className="text-stone-800 font-medium mb-1">{task.title}</h3>
                                 {task.description && (
-                                    <p className="text-sm text-zinc-400 line-clamp-2">{task.description}</p>
+                                    <p className="text-sm text-stone-500 line-clamp-2">{task.description}</p>
                                 )}
                                 <div className="flex items-center gap-2 mt-3">
                                     <span className={`text-xs px-2 py-1 rounded-lg ${
-                                        task.priority === 'urgent' ? 'bg-red-500/20 text-red-400' :
-                                        task.priority === 'high' ? 'bg-orange-500/20 text-orange-400' :
-                                        task.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                                        'bg-blue-500/20 text-blue-400'
+                                        task.priority === 'urgent' ? 'bg-red-600/20 text-red-600' :
+                                        task.priority === 'high' ? 'bg-orange-500/20 text-orange-600' :
+                                        task.priority === 'medium' ? 'bg-amber-500/20 text-amber-600' :
+                                        'bg-[rgb(var(--accent-rgb)/0.2)] text-[rgb(var(--accent-rgb))]'
                                     }`}>
                                         {task.priority}
                                     </span>
                                 </div>
                             </div>
                         ) : (
-                            <div className="bg-zinc-800/50 rounded-xl p-4 mb-6 border border-zinc-700 text-center">
-                                <p className="text-zinc-400">No tasks yet. Create one to stay organized!</p>
+                            <div className="bg-stone-100 rounded-xl p-4 mb-6 border border-stone-300 text-center">
+                                <p className="text-stone-500">No tasks yet. Create one to stay organized!</p>
                             </div>
                         )}
 
@@ -68,12 +68,12 @@ export default function OrganizeReminder({ show, onClose, task }) {
                             <Button
                                 onClick={onClose}
                                 variant="outline"
-                                className="flex-1 border-zinc-700 hover:bg-zinc-800"
+                                className="flex-1 border-stone-300 hover:bg-stone-100"
                             >
                                 Later
                             </Button>
                             <Link to={createPageUrl('Tasks')} className="flex-1">
-                                <Button className="w-full bg-violet-500 hover:bg-violet-600">
+                                <Button className="w-full bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]">
                                     View Tasks
                                     <ArrowRight className="w-4 h-4 ml-2" />
                                 </Button>

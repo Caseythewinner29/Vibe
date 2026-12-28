@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { localClient } from '@/api/localClient';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
@@ -15,7 +15,7 @@ export default function GamePlay() {
     const { data: session } = useQuery({
         queryKey: ['game-session', sessionId],
         queryFn: async () => {
-            const sessions = await base44.entities.GameSession.filter({ id: sessionId });
+            const sessions = await localClient.entities.GameSession.filter({ id: sessionId });
             return sessions[0];
         },
         enabled: !!sessionId,
@@ -24,18 +24,18 @@ export default function GamePlay() {
 
     if (!session) {
         return (
-            <div className="min-h-screen bg-[#0A0A0B] flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
+            <div className="min-h-screen bg-[var(--bg-main)] flex items-center justify-center">
+                <div className="w-8 h-8 border-2 border-[rgb(var(--accent-rgb))] border-t-transparent rounded-full animate-spin" />
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-[#0A0A0B] py-6 px-4">
+        <div className="min-h-screen bg-[var(--bg-main)] py-6 px-4">
             <div className="max-w-4xl mx-auto">
                 <button
                     onClick={() => navigate(-1)}
-                    className="mb-6 flex items-center gap-2 text-zinc-500 hover:text-white transition-colors"
+                    className="mb-6 flex items-center gap-2 text-stone-500 hover:text-stone-800 transition-colors"
                 >
                     <ArrowLeft className="w-4 h-4" />
                     Back

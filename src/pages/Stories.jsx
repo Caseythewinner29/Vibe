@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { base44 } from '@/api/base44Client';
+import { localClient } from '@/api/localClient';
 import { useQuery } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight, Volume2, VolumeX, Pause, Play } from 'lucide-react';
@@ -23,7 +23,7 @@ export default function Stories() {
         queryKey: ['authorStories', authorEmail],
         queryFn: async () => {
             const now = new Date().toISOString();
-            const allStories = await base44.entities.Post.filter({ 
+            const allStories = await localClient.entities.Post.filter({ 
                 type: 'story',
                 created_by: authorEmail 
             }, '-created_date', 20);
@@ -111,7 +111,7 @@ export default function Stories() {
             {/* Header */}
             <div className="absolute top-8 left-4 right-4 flex items-center justify-between z-20">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-sm font-bold">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center text-sm font-bold text-white">
                         {currentStory.author_name?.[0] || currentStory.created_by?.[0]?.toUpperCase()}
                     </div>
                     <div>
@@ -163,7 +163,7 @@ export default function Stories() {
                     exit={{ opacity: 0, scale: 0.9 }}
                     className="absolute inset-0 flex items-center justify-center"
                 >
-                    {currentStory.type === 'video' ? (
+                    {currentStory.type === 'video' && /^(data:video\/|.*\.(mp4|webm|mov)(\?|$))/i.test(currentStory.media_url || '') ? (
                         <video
                             ref={videoRef}
                             src={currentStory.media_url}

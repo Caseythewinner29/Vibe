@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { base44 } from '@/api/base44Client';
+import { localClient } from '@/api/localClient';
 
 export default function MultiplayerTicTacToe({ sessionId, onGameEnd }) {
     const [board, setBoard] = useState(Array(9).fill(null));
@@ -15,7 +15,7 @@ export default function MultiplayerTicTacToe({ sessionId, onGameEnd }) {
         if (!sessionId) return;
 
         const loadSession = async () => {
-            const sessions = await base44.entities.GameSession.filter({ id: sessionId });
+            const sessions = await localClient.entities.GameSession.filter({ id: sessionId });
             if (sessions[0]) {
                 setGameSession(sessions[0]);
                 if (sessions[0].game_state?.board) {
@@ -32,7 +32,7 @@ export default function MultiplayerTicTacToe({ sessionId, onGameEnd }) {
 
     useEffect(() => {
         if (gameSession) {
-            base44.auth.me().then(u => {
+            localClient.auth.me().then(u => {
                 setMyTurn(
                     (isXTurn && u.email === gameSession.player1_email) ||
                     (!isXTurn && u.email === gameSession.player2_email)
@@ -67,7 +67,7 @@ export default function MultiplayerTicTacToe({ sessionId, onGameEnd }) {
         const gameWinner = checkWinner(newBoard);
         if (gameWinner) {
             setWinner(gameWinner);
-            await base44.entities.GameSession.update(sessionId, {
+            await localClient.entities.GameSession.update(sessionId, {
                 status: 'finished',
                 winner_email: gameWinner === 'X' ? gameSession.player1_email : gameSession.player2_email,
                 game_state: { board: newBoard, isXTurn }
@@ -75,7 +75,7 @@ export default function MultiplayerTicTacToe({ sessionId, onGameEnd }) {
             onGameEnd?.();
         } else {
             setIsXTurn(!isXTurn);
-            await base44.entities.GameSession.update(sessionId, {
+            await localClient.entities.GameSession.update(sessionId, {
                 game_state: { board: newBoard, isXTurn: !isXTurn },
                 current_turn: !isXTurn ? gameSession.player1_email : gameSession.player2_email
             });
@@ -86,7 +86,7 @@ export default function MultiplayerTicTacToe({ sessionId, onGameEnd }) {
         setBoard(Array(9).fill(null));
         setIsXTurn(true);
         setWinner(null);
-        await base44.entities.GameSession.update(sessionId, {
+        await localClient.entities.GameSession.update(sessionId, {
             status: 'in_progress',
             game_state: { board: Array(9).fill(null), isXTurn: true },
             winner_email: null
@@ -96,16 +96,16 @@ export default function MultiplayerTicTacToe({ sessionId, onGameEnd }) {
     const isBoardFull = board.every(cell => cell !== null);
 
     return (
-        <div className="bg-zinc-900/50 rounded-2xl p-8 border border-zinc-800">
+        <div className="bg-white rounded-2xl p-8 border border-stone-200">
             <div className="max-w-md mx-auto">
                 <div className="text-center mb-8">
-                    <h2 className="text-2xl font-bold text-white mb-2">Tic Tac Toe</h2>
+                    <h2 className="text-2xl font-bold text-stone-800 mb-2">Tic Tac Toe</h2>
                     {winner ? (
                         <p className="text-xl text-green-400">Player {winner} wins! 🎉</p>
                     ) : isBoardFull ? (
-                        <p className="text-xl text-yellow-400">It's a draw!</p>
+                        <p className="text-xl text-amber-600">It's a draw!</p>
                     ) : (
-                        <p className="text-zinc-400">{myTurn ? "Your turn" : "Opponent's turn"} ({isXTurn ? 'X' : 'O'})</p>
+                        <p className="text-stone-500">{myTurn ? "Your turn" : "Opponent's turn"} ({isXTurn ? 'X' : 'O'})</p>
                     )}
                 </div>
 
@@ -116,10 +116,10 @@ export default function MultiplayerTicTacToe({ sessionId, onGameEnd }) {
                             onClick={() => handleClick(i)}
                             className={`aspect-square rounded-xl text-4xl font-bold transition-all ${
                                 cell 
-                                    ? 'bg-zinc-800' 
-                                    : 'bg-zinc-800/50 hover:bg-zinc-800'
+                                    ? 'bg-stone-100' 
+                                    : 'bg-stone-100 hover:bg-stone-100'
                             } ${
-                                cell === 'X' ? 'text-blue-400' : cell === 'O' ? 'text-pink-400' : 'text-transparent'
+                                cell === 'X' ? 'text-blue-400' : cell === 'O' ? 'text-[rgb(var(--accent-rgb))]' : 'text-transparent'
                             }`}
                             whileHover={!cell && !winner && myTurn ? { scale: 1.05 } : {}}
                             whileTap={!cell && !winner && myTurn ? { scale: 0.95 } : {}}
@@ -131,7 +131,7 @@ export default function MultiplayerTicTacToe({ sessionId, onGameEnd }) {
 
                 <Button
                     onClick={reset}
-                    className="w-full bg-violet-500 hover:bg-violet-600"
+                    className="w-full bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
                 >
                     <RotateCcw className="w-4 h-4 mr-2" />
                     New Game

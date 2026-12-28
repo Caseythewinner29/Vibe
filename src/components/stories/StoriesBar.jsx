@@ -32,11 +32,11 @@ export default function StoriesBar({ stories, currentUser }) {
                         whileTap={{ scale: 0.95 }}
                     >
                         <div className="relative">
-                            <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-zinc-800 flex items-center justify-center border-2 border-dashed border-zinc-600">
-                                <Plus className="w-6 h-6 text-zinc-400" />
+                            <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-stone-100 flex items-center justify-center border-2 border-dashed border-stone-300">
+                                <Plus className="w-6 h-6 text-stone-500" />
                             </div>
                         </div>
-                        <span className="text-xs text-zinc-400 font-medium">Add</span>
+                        <span className="text-xs text-stone-500 font-medium">Add</span>
                     </motion.div>
                 </Link>
 
@@ -55,8 +55,8 @@ export default function StoriesBar({ stories, currentUser }) {
                             transition={{ delay: index * 0.05 }}
                         >
                             <div className="relative">
-                                <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-pink-500 p-[2px]">
-                                    <div className="w-full h-full rounded-2xl overflow-hidden bg-zinc-900 p-[2px]">
+                                <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-gradient-to-br from-[rgb(var(--accent-rgb))] via-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] p-[2px]">
+                                    <div className="w-full h-full rounded-2xl overflow-hidden bg-white p-[2px]">
                                         {group.stories?.[0]?.thumbnail_url || group.stories?.[0]?.media_url ? (
                                             <img 
                                                 src={group.stories[0].thumbnail_url || group.stories[0].media_url}
@@ -64,19 +64,19 @@ export default function StoriesBar({ stories, currentUser }) {
                                                 className="w-full h-full object-cover rounded-xl"
                                             />
                                         ) : (
-                                            <div className="w-full h-full rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-600 flex items-center justify-center text-lg font-bold">
+                                            <div className="w-full h-full rounded-xl bg-gradient-to-br from-[rgb(var(--accent-dark-rgb))] to-[rgb(var(--accent-dark-rgb))] flex items-center justify-center text-lg font-bold text-white">
                                                 {group.author?.[0]?.toUpperCase() || 'A'}
                                             </div>
                                         )}
                                     </div>
                                 </div>
                                 {group.stories.length > 1 && (
-                                    <div className="absolute -bottom-1 -right-1 bg-violet-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                                    <div className="absolute -bottom-1 -right-1 bg-[rgb(var(--accent-rgb))] text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center">
                                         {group.stories.length}
                                     </div>
                                 )}
                             </div>
-                            <span className="text-xs text-zinc-300 font-medium truncate w-16 md:w-20 text-center">
+                            <span className="text-xs text-stone-700 font-medium truncate w-16 md:w-20 text-center">
                                 {group.author}
                             </span>
                         </motion.div>

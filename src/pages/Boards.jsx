@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { localClient } from '@/api/localClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Lock, Globe, MoreVertical, Pencil, Trash2, X, Image } from 'lucide-react';
@@ -34,10 +34,10 @@ export default function Boards() {
     useEffect(() => {
         const loadUser = async () => {
             try {
-                const userData = await base44.auth.me();
+                const userData = await localClient.auth.me();
                 setUser(userData);
             } catch (e) {
-                base44.auth.redirectToLogin(window.location.href);
+                localClient.auth.redirectToLogin(window.location.href);
             }
         };
         loadUser();
@@ -45,17 +45,17 @@ export default function Boards() {
 
     const { data: boards = [], isLoading } = useQuery({
         queryKey: ['boards', user?.email],
-        queryFn: () => base44.entities.Board.filter({ created_by: user.email }, '-created_date'),
+        queryFn: () => localClient.entities.Board.filter({ created_by: user.email }, '-created_date'),
         enabled: !!user?.email
     });
 
     const { data: allPosts = [] } = useQuery({
         queryKey: ['allPosts'],
-        queryFn: () => base44.entities.Post.filter({ type: { $ne: 'story' } }, '-created_date', 100)
+        queryFn: () => localClient.entities.Post.filter({ type: { $ne: 'story' } }, '-created_date', 100)
     });
 
     const createMutation = useMutation({
-        mutationFn: (data) => base44.entities.Board.create(data),
+        mutationFn: (data) => localClient.entities.Board.create(data),
         onSuccess: () => {
             queryClient.invalidateQueries(['boards']);
             setShowCreate(false);
@@ -64,7 +64,7 @@ export default function Boards() {
     });
 
     const updateMutation = useMutation({
-        mutationFn: ({ id, data }) => base44.entities.Board.update(id, data),
+        mutationFn: ({ id, data }) => localClient.entities.Board.update(id, data),
         onSuccess: () => {
             queryClient.invalidateQueries(['boards']);
             setEditingBoard(null);
@@ -73,7 +73,7 @@ export default function Boards() {
     });
 
     const deleteMutation = useMutation({
-        mutationFn: (id) => base44.entities.Board.delete(id),
+        mutationFn: (id) => localClient.entities.Board.delete(id),
         onSuccess: () => queryClient.invalidateQueries(['boards'])
     });
 
@@ -103,14 +103,14 @@ export default function Boards() {
     };
 
     return (
-        <div className="min-h-screen bg-[#0A0A0B]">
+        <div className="min-h-screen bg-[var(--bg-main)]">
             {/* Header */}
-            <header className="sticky top-0 z-40 bg-[#0A0A0B]/80 backdrop-blur-xl border-b border-white/5 p-4">
+            <header className="sticky top-0 z-40 bg-[rgb(var(--bg-rgb)/0.85)] backdrop-blur-xl border-b border-stone-200 p-4">
                 <div className="max-w-7xl mx-auto flex items-center justify-between">
-                    <h1 className="text-2xl font-bold text-white">My Boards</h1>
+                    <h1 className="text-2xl font-bold text-stone-800">My Boards</h1>
                     <Button
                         onClick={() => setShowCreate(true)}
-                        className="bg-violet-500 hover:bg-violet-600 rounded-xl"
+                        className="bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))] rounded-xl"
                     >
                         <Plus className="w-4 h-4 mr-2" />
                         New Board
@@ -127,14 +127,14 @@ export default function Boards() {
                     </div>
                 ) : boards.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-20 text-center">
-                        <div className="w-20 h-20 rounded-full bg-zinc-800 flex items-center justify-center mb-4">
-                            <Image className="w-8 h-8 text-zinc-600" />
+                        <div className="w-20 h-20 rounded-full bg-stone-100 flex items-center justify-center mb-4">
+                            <Image className="w-8 h-8 text-stone-400" />
                         </div>
-                        <h3 className="text-lg font-medium text-white mb-2">No boards yet</h3>
-                        <p className="text-zinc-500 max-w-sm mb-6">
+                        <h3 className="text-lg font-medium text-stone-800 mb-2">No boards yet</h3>
+                        <p className="text-stone-500 max-w-sm mb-6">
                             Create your first board to start saving your favorite content
                         </p>
-                        <Button onClick={() => setShowCreate(true)} className="bg-violet-500 hover:bg-violet-600 rounded-xl">
+                        <Button onClick={() => setShowCreate(true)} className="bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))] rounded-xl">
                             <Plus className="w-4 h-4 mr-2" />
                             Create Board
                         </Button>
@@ -154,7 +154,7 @@ export default function Boards() {
                                         className="group relative"
                                     >
                                         <Link to={createPageUrl('BoardDetail') + `?id=${board.id}`}>
-                                            <div className="aspect-square rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800/50 hover:border-violet-500/30 transition-all">
+                                            <div className="aspect-square rounded-2xl overflow-hidden bg-white border border-stone-200/50 hover:border-[rgb(var(--accent-rgb)/0.3)] transition-all">
                                                 {covers.length > 0 ? (
                                                     <div className="grid grid-cols-2 gap-0.5 h-full">
                                                         {covers.map((cover, i) => (
@@ -167,12 +167,12 @@ export default function Boards() {
                                                             </div>
                                                         ))}
                                                         {covers.length < 4 && [...Array(4 - covers.length)].map((_, i) => (
-                                                            <div key={`empty-${i}`} className="bg-zinc-800" />
+                                                            <div key={`empty-${i}`} className="bg-stone-100" />
                                                         ))}
                                                     </div>
                                                 ) : (
-                                                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900">
-                                                        <Image className="w-10 h-10 text-zinc-700" />
+                                                    <div className="w-full h-full flex items-center justify-center bg-stone-100">
+                                                        <Image className="w-10 h-10 text-stone-400" />
                                                     </div>
                                                 )}
                                             </div>
@@ -181,29 +181,29 @@ export default function Boards() {
                                         <div className="mt-3 flex items-start justify-between">
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-center gap-2">
-                                                    <h3 className="font-semibold text-white truncate">{board.name}</h3>
-                                                    {board.is_private && <Lock className="w-3 h-3 text-zinc-500 flex-shrink-0" />}
+                                                    <h3 className="font-semibold text-stone-800 truncate">{board.name}</h3>
+                                                    {board.is_private && <Lock className="w-3 h-3 text-stone-500 flex-shrink-0" />}
                                                 </div>
-                                                <p className="text-sm text-zinc-500">{board.post_ids?.length || 0} pins</p>
+                                                <p className="text-sm text-stone-500">{board.post_ids?.length || 0} pins</p>
                                             </div>
                                             
                                             <DropdownMenu>
                                                 <DropdownMenuTrigger asChild>
-                                                    <button className="p-1 hover:bg-zinc-800 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity">
-                                                        <MoreVertical className="w-4 h-4 text-zinc-400" />
+                                                    <button className="p-1 hover:bg-stone-100 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity">
+                                                        <MoreVertical className="w-4 h-4 text-stone-500" />
                                                     </button>
                                                 </DropdownMenuTrigger>
-                                                <DropdownMenuContent className="bg-zinc-900 border-zinc-800">
+                                                <DropdownMenuContent className="bg-white border-stone-200">
                                                     <DropdownMenuItem 
                                                         onClick={() => openEdit(board)}
-                                                        className="text-white hover:bg-zinc-800 cursor-pointer"
+                                                        className="text-stone-800 hover:bg-stone-100 cursor-pointer"
                                                     >
                                                         <Pencil className="w-4 h-4 mr-2" />
                                                         Edit
                                                     </DropdownMenuItem>
                                                     <DropdownMenuItem 
                                                         onClick={() => deleteMutation.mutate(board.id)}
-                                                        className="text-red-400 hover:bg-zinc-800 cursor-pointer"
+                                                        className="text-red-600 hover:bg-stone-100 cursor-pointer"
                                                     >
                                                         <Trash2 className="w-4 h-4 mr-2" />
                                                         Delete
@@ -227,40 +227,40 @@ export default function Boards() {
                     setFormData({ name: '', description: '', is_private: false });
                 }
             }}>
-                <DialogContent className="bg-zinc-900 border-zinc-800 text-white">
+                <DialogContent className="bg-white border-stone-200 text-stone-800">
                     <DialogHeader>
                         <DialogTitle>{editingBoard ? 'Edit Board' : 'Create Board'}</DialogTitle>
                     </DialogHeader>
                     
                     <div className="space-y-4 pt-4">
                         <div>
-                            <Label className="text-zinc-400">Name</Label>
+                            <Label className="text-stone-500">Name</Label>
                             <Input
                                 value={formData.name}
                                 onChange={(e) => setFormData({...formData, name: e.target.value})}
                                 placeholder="My Board"
-                                className="mt-2 bg-zinc-800 border-zinc-700 text-white"
+                                className="mt-2 bg-stone-100 border-stone-300 text-stone-800"
                             />
                         </div>
                         
                         <div>
-                            <Label className="text-zinc-400">Description</Label>
+                            <Label className="text-stone-500">Description</Label>
                             <Textarea
                                 value={formData.description}
                                 onChange={(e) => setFormData({...formData, description: e.target.value})}
                                 placeholder="What's this board about?"
-                                className="mt-2 bg-zinc-800 border-zinc-700 text-white"
+                                className="mt-2 bg-stone-100 border-stone-300 text-stone-800"
                             />
                         </div>
                         
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 {formData.is_private ? (
-                                    <Lock className="w-4 h-4 text-zinc-400" />
+                                    <Lock className="w-4 h-4 text-stone-500" />
                                 ) : (
-                                    <Globe className="w-4 h-4 text-zinc-400" />
+                                    <Globe className="w-4 h-4 text-stone-500" />
                                 )}
-                                <span className="text-sm text-zinc-300">
+                                <span className="text-sm text-stone-700">
                                     {formData.is_private ? 'Private board' : 'Public board'}
                                 </span>
                             </div>
@@ -273,7 +273,7 @@ export default function Boards() {
                         <Button
                             onClick={handleSubmit}
                             disabled={!formData.name || createMutation.isLoading || updateMutation.isLoading}
-                            className="w-full bg-violet-500 hover:bg-violet-600"
+                            className="w-full bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
                         >
                             {editingBoard ? 'Save Changes' : 'Create Board'}
                         </Button>

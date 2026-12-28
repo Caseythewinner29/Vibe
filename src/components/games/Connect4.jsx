@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { base44 } from '@/api/base44Client';
+import { localClient } from '@/api/localClient';
 
 const ROWS = 6;
 const COLS = 7;
@@ -19,7 +19,7 @@ export default function Connect4({ sessionId, isMultiplayer, onGameEnd, aiDiffic
         if (!isMultiplayer || !sessionId) return;
 
         const loadSession = async () => {
-            const sessions = await base44.entities.GameSession.filter({ id: sessionId });
+            const sessions = await localClient.entities.GameSession.filter({ id: sessionId });
             if (sessions[0]) {
                 setGameSession(sessions[0]);
                 if (sessions[0].game_state?.board) {
@@ -36,7 +36,7 @@ export default function Connect4({ sessionId, isMultiplayer, onGameEnd, aiDiffic
 
     useEffect(() => {
         if (gameSession) {
-            const user = base44.auth.me();
+            const user = localClient.auth.me();
             user.then(u => {
                 setMyTurn(
                     (currentPlayer === 1 && u.email === gameSession.player1_email) ||
@@ -134,7 +134,7 @@ export default function Connect4({ sessionId, isMultiplayer, onGameEnd, aiDiffic
                 if (checkWinner(newBoard, row, col, currentPlayer)) {
                     setWinner(currentPlayer);
                     if (isMultiplayer && sessionId) {
-                        await base44.entities.GameSession.update(sessionId, {
+                        await localClient.entities.GameSession.update(sessionId, {
                             status: 'finished',
                             winner_email: currentPlayer === 1 ? gameSession.player1_email : gameSession.player2_email,
                             game_state: { board: newBoard, currentPlayer }
@@ -146,7 +146,7 @@ export default function Connect4({ sessionId, isMultiplayer, onGameEnd, aiDiffic
                     setCurrentPlayer(nextPlayer);
                     
                     if (isMultiplayer && sessionId) {
-                        await base44.entities.GameSession.update(sessionId, {
+                        await localClient.entities.GameSession.update(sessionId, {
                             game_state: { board: newBoard, currentPlayer: nextPlayer },
                             current_turn: nextPlayer === 1 ? gameSession.player1_email : gameSession.player2_email
                         });
@@ -192,7 +192,7 @@ export default function Connect4({ sessionId, isMultiplayer, onGameEnd, aiDiffic
         setWinner(null);
         
         if (isMultiplayer && sessionId) {
-            await base44.entities.GameSession.update(sessionId, {
+            await localClient.entities.GameSession.update(sessionId, {
                 status: 'in_progress',
                 game_state: { board: emptyBoard, currentPlayer: 1 },
                 winner_email: null
@@ -201,14 +201,14 @@ export default function Connect4({ sessionId, isMultiplayer, onGameEnd, aiDiffic
     };
 
     return (
-        <div className="bg-zinc-900/50 rounded-2xl p-8 border border-zinc-800">
+        <div className="bg-white rounded-2xl p-8 border border-stone-200">
             <div className="max-w-md mx-auto">
                 <div className="text-center mb-4">
-                    <h2 className="text-2xl font-bold text-white mb-2">Connect 4</h2>
+                    <h2 className="text-2xl font-bold text-stone-800 mb-2">Connect 4</h2>
                     {winner ? (
                         <p className="text-xl text-green-400">Player {winner} wins! 🎉</p>
                     ) : (
-                        <p className="text-zinc-400">
+                        <p className="text-stone-500">
                             {aiDifficulty 
                                 ? (currentPlayer === 1 ? "Your turn" : isAIThinking ? "AI thinking..." : "AI's turn")
                                 : isMultiplayer 
@@ -235,7 +235,7 @@ export default function Connect4({ sessionId, isMultiplayer, onGameEnd, aiDiffic
                                             initial={{ scale: 0 }}
                                             animate={{ scale: 1 }}
                                             className={`absolute inset-1 rounded-full ${
-                                                cell === 1 ? 'bg-red-500' : 'bg-yellow-400'
+                                                cell === 1 ? 'bg-red-600' : 'bg-amber-400'
                                             }`}
                                         />
                                     )}
@@ -247,7 +247,7 @@ export default function Connect4({ sessionId, isMultiplayer, onGameEnd, aiDiffic
 
                 <Button
                     onClick={reset}
-                    className="w-full bg-violet-500 hover:bg-violet-600"
+                    className="w-full bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
                 >
                     <RotateCcw className="w-4 h-4 mr-2" />
                     New Game

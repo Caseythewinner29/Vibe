@@ -20,7 +20,7 @@ export default function ImageCard({ post, onLike, isLiked, onSave, onRepost, onF
 
     return (
         <motion.div
-            className="group relative rounded-2xl overflow-hidden bg-zinc-900 cursor-pointer break-inside-avoid mb-4"
+            className="group relative rounded-2xl overflow-hidden bg-white cursor-pointer break-inside-avoid mb-4"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.05, duration: 0.3 }}
@@ -56,7 +56,7 @@ export default function ImageCard({ post, onLike, isLiked, onSave, onRepost, onF
                                 onLike?.(post);
                             }}
                             className={`p-2.5 rounded-full backdrop-blur-md transition-colors ${
-                                isLiked ? 'bg-red-500 text-white' : 'bg-black/40 text-white hover:bg-black/60'
+                                isLiked ? 'bg-red-600 text-white' : 'bg-black/40 text-white hover:bg-black/60'
                             }`}
                         >
                             <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
@@ -68,7 +68,7 @@ export default function ImageCard({ post, onLike, isLiked, onSave, onRepost, onF
                                 onFavorite?.(post);
                             }}
                             className={`p-2.5 rounded-full backdrop-blur-md transition-colors ${
-                                isFavorited ? 'bg-yellow-500 text-white' : 'bg-black/40 text-white hover:bg-black/60'
+                                isFavorited ? 'bg-amber-500 text-white' : 'bg-black/40 text-white hover:bg-black/60'
                             }`}
                         >
                             <Star className={`w-4 h-4 ${isFavorited ? 'fill-current' : ''}`} />
@@ -97,7 +97,7 @@ export default function ImageCard({ post, onLike, isLiked, onSave, onRepost, onF
 
                     {/* Bottom Info */}
                     <div className="absolute bottom-0 left-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                        <h3 className="text-white font-medium text-sm line-clamp-2">
+                        <h3 className="text-stone-800 font-medium text-sm line-clamp-2">
                             {post.title}
                         </h3>
                     </div>
@@ -114,17 +114,17 @@ export default function ImageCard({ post, onLike, isLiked, onSave, onRepost, onF
                             className="w-7 h-7 rounded-full object-cover"
                         />
                     ) : (
-                        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-[10px] font-bold">
+                        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center text-[10px] font-bold text-white">
                             {post.author_name?.[0]?.toUpperCase() || post.created_by?.[0]?.toUpperCase() || 'A'}
                         </div>
                     )}
-                    <span className="text-xs text-zinc-400 truncate">
+                    <span className="text-xs text-stone-500 truncate">
                         {post.author_name || post.created_by?.split('@')?.[0] || 'Anonymous'}
                     </span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                    <Heart className="w-3 h-3 text-zinc-500" />
-                    <span className="text-xs text-zinc-500">{formatNumber(post.likes)}</span>
+                    <Heart className="w-3 h-3 text-stone-500" />
+                    <span className="text-xs text-stone-500">{formatNumber(post.likes)}</span>
                 </div>
             </div>
         </motion.div>

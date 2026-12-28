@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { localClient } from '@/api/localClient';
 import { motion } from 'framer-motion';
-import { Palette, Type, Video, Save, LogOut, Gamepad2 } from 'lucide-react';
+import { Palette, Type, Video, Save, Gamepad2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -12,8 +12,8 @@ export default function Settings() {
     const [user, setUser] = useState(null);
     const [saving, setSaving] = useState(false);
     const [settings, setSettings] = useState({
-        theme_color: 'violet',
-        bg_color: 'dark',
+        theme_color: 'sage',
+        bg_color: 'warm',
         font_style: 'default',
         video_watch_limit: 10,
         games_play_limit: 5
@@ -22,17 +22,17 @@ export default function Settings() {
     useEffect(() => {
         const loadUser = async () => {
             try {
-                const userData = await base44.auth.me();
+                const userData = await localClient.auth.me();
                 setUser(userData);
                 setSettings({
-                    theme_color: userData.theme_color || 'violet',
-                    bg_color: userData.bg_color || 'dark',
+                    theme_color: userData.theme_color || 'sage',
+                    bg_color: userData.bg_color || 'warm',
                     font_style: userData.font_style || 'default',
                     video_watch_limit: userData.video_watch_limit || 10,
                     games_play_limit: userData.games_play_limit || 5
                 });
             } catch (e) {
-                base44.auth.redirectToLogin(window.location.href);
+                localClient.auth.redirectToLogin(window.location.href);
             }
         };
         loadUser();
@@ -40,8 +40,8 @@ export default function Settings() {
 
     const handleSave = async () => {
         setSaving(true);
-        await base44.auth.updateMe(settings);
-        const updated = await base44.auth.me();
+        await localClient.auth.updateMe(settings);
+        const updated = await localClient.auth.me();
         setUser(updated);
         setSaving(false);
         toast.success('Settings saved! Refresh to see changes.');
@@ -49,12 +49,12 @@ export default function Settings() {
     };
 
     const themeColors = [
-        { value: 'violet', label: 'Violet', color: 'from-violet-500 to-purple-600' },
-        { value: 'blue', label: 'Blue', color: 'from-blue-500 to-cyan-600' },
-        { value: 'green', label: 'Green', color: 'from-green-500 to-emerald-600' },
-        { value: 'orange', label: 'Orange', color: 'from-orange-500 to-red-600' },
-        { value: 'pink', label: 'Pink', color: 'from-pink-500 to-rose-600' },
-        { value: 'red', label: 'Red', color: 'from-red-500 to-pink-600' }
+        { value: 'sage', label: 'Sage', color: '#5F7161' },
+        { value: 'slate', label: 'Slate', color: '#64748B' },
+        { value: 'clay', label: 'Clay', color: '#B06A50' },
+        { value: 'sand', label: 'Sand', color: '#A88A5C' },
+        { value: 'olive', label: 'Olive', color: '#7A8054' },
+        { value: 'stone', label: 'Stone', color: '#78716C' }
     ];
 
     const fontStyles = [
@@ -65,19 +65,19 @@ export default function Settings() {
     ];
 
     const bgColors = [
-        { value: 'dark', label: 'Dark', color: '#0A0A0B' },
-        { value: 'darker', label: 'Darker', color: '#000000' },
-        { value: 'midnight', label: 'Midnight', color: '#0F0F23' },
-        { value: 'charcoal', label: 'Charcoal', color: '#1A1A1A' }
+        { value: 'warm', label: 'Warm White', color: '#FAF9F6' },
+        { value: 'paper', label: 'Paper', color: '#F5F1E8' },
+        { value: 'stone', label: 'Stone', color: '#EFEDE8' },
+        { value: 'sage', label: 'Sage Tint', color: '#EDF1EA' }
     ];
 
     return (
-        <div className="min-h-screen bg-[#0A0A0B] py-6 px-4">
+        <div className="min-h-screen bg-[var(--bg-main)] py-6 px-4">
             <div className="max-w-2xl mx-auto">
                 {/* Header */}
                 <div className="mb-8">
-                    <h1 className="text-2xl font-bold text-white mb-1">Settings</h1>
-                    <p className="text-zinc-500 text-sm">Customize your Vibe experience</p>
+                    <h1 className="text-2xl font-bold text-stone-800 mb-1">Settings</h1>
+                    <p className="text-stone-500 text-sm">Customize your Vibe experience</p>
                 </div>
 
                 <div className="space-y-6">
@@ -85,15 +85,15 @@ export default function Settings() {
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="bg-zinc-900/50 backdrop-blur-sm rounded-xl p-6 border border-zinc-800"
+                        className="bg-white backdrop-blur-sm rounded-xl p-6 border border-stone-200"
                     >
                         <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center">
+                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center">
                                 <Palette className="w-5 h-5 text-white" />
                             </div>
                             <div>
-                                <h3 className="text-white font-medium">Theme Color</h3>
-                                <p className="text-sm text-zinc-500">Choose your accent color</p>
+                                <h3 className="text-stone-800 font-medium">Theme Color</h3>
+                                <p className="text-sm text-stone-500">Choose your accent color</p>
                             </div>
                         </div>
                         
@@ -104,12 +104,12 @@ export default function Settings() {
                                     onClick={() => setSettings({ ...settings, theme_color: theme.value })}
                                     className={`relative p-4 rounded-xl border-2 transition-all ${
                                         settings.theme_color === theme.value
-                                            ? 'border-white scale-105'
-                                            : 'border-zinc-700 hover:border-zinc-600'
+                                            ? 'border-stone-700 scale-105'
+                                            : 'border-stone-300 hover:border-stone-300'
                                     }`}
                                 >
-                                    <div className={`w-full h-12 rounded-lg bg-gradient-to-br ${theme.color} mb-2`} />
-                                    <p className="text-sm text-white">{theme.label}</p>
+                                    <div className="w-full h-12 rounded-lg mb-2" style={{ backgroundColor: theme.color }} />
+                                    <p className="text-sm text-stone-800">{theme.label}</p>
                                 </button>
                             ))}
                         </div>
@@ -120,15 +120,15 @@ export default function Settings() {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.1 }}
-                        className="bg-zinc-900/50 backdrop-blur-sm rounded-xl p-6 border border-zinc-800"
+                        className="bg-white backdrop-blur-sm rounded-xl p-6 border border-stone-200"
                     >
                         <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center">
                                 <Palette className="w-5 h-5 text-white" />
                             </div>
                             <div>
-                                <h3 className="text-white font-medium">Background Color</h3>
-                                <p className="text-sm text-zinc-500">Choose your background</p>
+                                <h3 className="text-stone-800 font-medium">Background Color</h3>
+                                <p className="text-sm text-stone-500">Choose your background</p>
                             </div>
                         </div>
                         
@@ -139,12 +139,12 @@ export default function Settings() {
                                     onClick={() => setSettings({ ...settings, bg_color: bg.value })}
                                     className={`relative p-4 rounded-xl border-2 transition-all ${
                                         settings.bg_color === bg.value
-                                            ? 'border-white scale-105'
-                                            : 'border-zinc-700 hover:border-zinc-600'
+                                            ? 'border-stone-700 scale-105'
+                                            : 'border-stone-300 hover:border-stone-300'
                                     }`}
                                 >
                                     <div className="w-full h-12 rounded-lg mb-2" style={{ backgroundColor: bg.color }} />
-                                    <p className="text-sm text-white">{bg.label}</p>
+                                    <p className="text-sm text-stone-800">{bg.label}</p>
                                 </button>
                             ))}
                         </div>
@@ -155,15 +155,15 @@ export default function Settings() {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.2 }}
-                        className="bg-zinc-900/50 backdrop-blur-sm rounded-xl p-6 border border-zinc-800"
+                        className="bg-white backdrop-blur-sm rounded-xl p-6 border border-stone-200"
                     >
                         <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center">
+                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center">
                                 <Type className="w-5 h-5 text-white" />
                             </div>
                             <div>
-                                <h3 className="text-white font-medium">Font Style</h3>
-                                <p className="text-sm text-zinc-500">Choose your preferred font</p>
+                                <h3 className="text-stone-800 font-medium">Font Style</h3>
+                                <p className="text-sm text-stone-500">Choose your preferred font</p>
                             </div>
                         </div>
                         
@@ -171,12 +171,12 @@ export default function Settings() {
                             value={settings.font_style}
                             onValueChange={(value) => setSettings({ ...settings, font_style: value })}
                         >
-                            <SelectTrigger className="bg-zinc-800 border-zinc-700 text-white">
+                            <SelectTrigger className="bg-stone-100 border-stone-300 text-stone-800">
                                 <SelectValue />
                             </SelectTrigger>
-                            <SelectContent className="bg-zinc-800 border-zinc-700">
+                            <SelectContent className="bg-stone-100 border-stone-300">
                                 {fontStyles.map((font) => (
-                                    <SelectItem key={font.value} value={font.value} className={`text-white ${font.class}`}>
+                                    <SelectItem key={font.value} value={font.value} className={`text-stone-800 ${font.class}`}>
                                         {font.label}
                                     </SelectItem>
                                 ))}
@@ -189,29 +189,29 @@ export default function Settings() {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.3 }}
-                        className="bg-zinc-900/50 backdrop-blur-sm rounded-xl p-6 border border-zinc-800"
+                        className="bg-white backdrop-blur-sm rounded-xl p-6 border border-stone-200"
                     >
                         <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center">
+                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center">
                                 <Video className="w-5 h-5 text-white" />
                             </div>
                             <div>
-                                <h3 className="text-white font-medium">Video Watch Limit</h3>
-                                <p className="text-sm text-zinc-500">Videos before organization reminder</p>
+                                <h3 className="text-stone-800 font-medium">Video Watch Limit</h3>
+                                <p className="text-sm text-stone-500">Videos before organization reminder</p>
                             </div>
                         </div>
                         
                         <div className="space-y-2">
-                            <Label className="text-zinc-400 text-sm">Number of videos</Label>
+                            <Label className="text-stone-500 text-sm">Number of videos</Label>
                             <Input
                                 type="number"
                                 min="1"
                                 max="100"
                                 value={settings.video_watch_limit}
                                 onChange={(e) => setSettings({ ...settings, video_watch_limit: parseInt(e.target.value) || 10 })}
-                                className="bg-zinc-800 border-zinc-700 text-white"
+                                className="bg-stone-100 border-stone-300 text-stone-800"
                             />
-                            <p className="text-xs text-zinc-600">
+                            <p className="text-xs text-stone-400">
                                 After watching {settings.video_watch_limit} videos, you'll be reminded to check your tasks
                             </p>
                         </div>
@@ -222,29 +222,29 @@ export default function Settings() {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.4 }}
-                        className="bg-zinc-900/50 backdrop-blur-sm rounded-xl p-6 border border-zinc-800"
+                        className="bg-white backdrop-blur-sm rounded-xl p-6 border border-stone-200"
                     >
                         <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center">
+                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center">
                                 <Gamepad2 className="w-5 h-5 text-white" />
                             </div>
                             <div>
-                                <h3 className="text-white font-medium">Games Play Limit</h3>
-                                <p className="text-sm text-zinc-500">Games before productivity reminder</p>
+                                <h3 className="text-stone-800 font-medium">Games Play Limit</h3>
+                                <p className="text-sm text-stone-500">Games before productivity reminder</p>
                             </div>
                         </div>
                         
                         <div className="space-y-2">
-                            <Label className="text-zinc-400 text-sm">Number of games</Label>
+                            <Label className="text-stone-500 text-sm">Number of games</Label>
                             <Input
                                 type="number"
                                 min="1"
                                 max="50"
                                 value={settings.games_play_limit}
                                 onChange={(e) => setSettings({ ...settings, games_play_limit: parseInt(e.target.value) || 5 })}
-                                className="bg-zinc-800 border-zinc-700 text-white"
+                                className="bg-stone-100 border-stone-300 text-stone-800"
                             />
-                            <p className="text-xs text-zinc-600">
+                            <p className="text-xs text-stone-400">
                                 After playing {settings.games_play_limit} games, you'll be reminded to be productive
                             </p>
                         </div>
@@ -255,17 +255,10 @@ export default function Settings() {
                         <Button
                             onClick={handleSave}
                             disabled={saving}
-                            className="flex-1 bg-violet-500 hover:bg-violet-600 py-6 rounded-xl"
+                            className="flex-1 bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))] py-6 rounded-xl"
                         >
                             <Save className="w-4 h-4 mr-2" />
                             {saving ? 'Saving...' : 'Save Settings'}
-                        </Button>
-                        <Button
-                            onClick={() => base44.auth.logout()}
-                            variant="outline"
-                            className="border-zinc-700 hover:bg-red-500/20 hover:border-red-500/50 py-6 rounded-xl"
-                        >
-                            <LogOut className="w-4 h-4" />
                         </Button>
                     </div>
                 </div>

@@ -89,14 +89,14 @@ export default function Racing() {
     };
 
     return (
-        <div className="bg-zinc-900/50 rounded-2xl p-8 border border-zinc-800">
+        <div className="bg-white rounded-2xl p-8 border border-stone-200">
             <div className="max-w-md mx-auto">
-                <h2 className="text-2xl font-bold text-white mb-4 text-center">Road Racer 🏎️</h2>
+                <h2 className="text-2xl font-bold text-stone-800 mb-4 text-center">Road Racer 🏎️</h2>
 
                 {gameState === 'menu' && (
                     <div className="text-center">
-                        <p className="text-zinc-400 mb-6">Use Arrow Keys or A/D to move</p>
-                        <Button onClick={startGame} className="bg-violet-500 hover:bg-violet-600">
+                        <p className="text-stone-500 mb-6">Use Arrow Keys or A/D to move</p>
+                        <Button onClick={startGame} className="bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]">
                             Start Race
                         </Button>
                     </div>
@@ -108,11 +108,11 @@ export default function Racing() {
                         animate={{ scale: 1, opacity: 1 }}
                         className="text-center"
                     >
-                        <Trophy className="w-16 h-16 text-yellow-400 mx-auto mb-4" />
-                        <p className="text-2xl font-bold text-white mb-2">Race Finished!</p>
-                        <p className="text-zinc-400 mb-2">Score: {score}</p>
-                        <p className="text-yellow-400 mb-6">High Score: {highScore}</p>
-                        <Button onClick={startGame} className="bg-violet-500 hover:bg-violet-600">
+                        <Trophy className="w-16 h-16 text-amber-600 mx-auto mb-4" />
+                        <p className="text-2xl font-bold text-stone-800 mb-2">Race Finished!</p>
+                        <p className="text-stone-500 mb-2">Score: {score}</p>
+                        <p className="text-amber-600 mb-6">High Score: {highScore}</p>
+                        <Button onClick={startGame} className="bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]">
                             <RotateCcw className="w-4 h-4 mr-2" />
                             Race Again
                         </Button>
@@ -122,17 +122,17 @@ export default function Racing() {
                 {gameState === 'playing' && (
                     <div>
                         <div className="mb-4 flex justify-between text-sm">
-                            <span className="text-zinc-400">Score: {score}</span>
-                            <span className="text-zinc-400">Speed: {speed.toFixed(1)}</span>
+                            <span className="text-stone-500">Score: {score}</span>
+                            <span className="text-stone-500">Speed: {speed.toFixed(1)}</span>
                         </div>
-                        <div className="relative w-full h-96 bg-zinc-800 rounded-xl overflow-hidden">
+                        <div className="relative w-full h-96 bg-stone-100 rounded-xl overflow-hidden">
                             {/* Road markings */}
                             <div className="absolute inset-0 flex justify-around px-4">
-                                <div className="w-1 h-full bg-yellow-400/30" style={{ 
+                                <div className="w-1 h-full bg-amber-400/30" style={{ 
                                     backgroundImage: 'repeating-linear-gradient(to bottom, transparent, transparent 20px, #fbbf24 20px, #fbbf24 40px)',
                                     animation: 'scroll 1s linear infinite'
                                 }} />
-                                <div className="w-1 h-full bg-yellow-400/30" style={{ 
+                                <div className="w-1 h-full bg-amber-400/30" style={{ 
                                     backgroundImage: 'repeating-linear-gradient(to bottom, transparent, transparent 20px, #fbbf24 20px, #fbbf24 40px)',
                                     animation: 'scroll 1s linear infinite'
                                 }} />
@@ -150,7 +150,7 @@ export default function Racing() {
                             {obstacles.map(obs => (
                                 <div
                                     key={obs.id}
-                                    className="absolute w-8 h-12 bg-gradient-to-b from-red-500 to-red-700 rounded-lg"
+                                    className="absolute w-8 h-12 bg-gradient-to-b from-red-600 to-red-700 rounded-lg"
                                     style={{ 
                                         left: `${obs.x}%`, 
                                         top: `${obs.y}%`,

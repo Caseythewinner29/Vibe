@@ -3,7 +3,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Phone, PhoneOff, Mic, MicOff, Video, VideoOff } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { base44 } from '@/api/base44Client';
+import { localClient } from '@/api/localClient';
 
 export default function CallDialog({ open, onClose, friendName, friendEmail, userEmail, callId }) {
     const [isMuted, setIsMuted] = useState(false);
@@ -67,10 +67,10 @@ export default function CallDialog({ open, onClose, friendName, friendEmail, use
 
             pc.onicecandidate = async (event) => {
                 if (event.candidate && callId) {
-                    const call = await base44.entities.Call.filter({ id: callId });
+                    const call = await localClient.entities.Call.filter({ id: callId });
                     if (call[0]) {
                         const candidates = call[0].ice_candidates || [];
-                        await base44.entities.Call.update(callId, {
+                        await localClient.entities.Call.update(callId, {
                             ice_candidates: [...candidates, event.candidate.toJSON()]
                         });
                     }
@@ -85,13 +85,13 @@ export default function CallDialog({ open, onClose, friendName, friendEmail, use
                 }
             };
 
-            const calls = await base44.entities.Call.filter({ id: callId });
+            const calls = await localClient.entities.Call.filter({ id: callId });
             const call = calls[0];
             
             if (call.caller_email === userEmail && !call.offer) {
                 const offer = await pc.createOffer();
                 await pc.setLocalDescription(offer);
-                await base44.entities.Call.update(callId, { 
+                await localClient.entities.Call.update(callId, { 
                     offer: offer.toJSON(),
                     status: 'ringing'
                 });
@@ -106,7 +106,7 @@ export default function CallDialog({ open, onClose, friendName, friendEmail, use
         if (!callId || !peerConnectionRef.current) return;
 
         try {
-            const calls = await base44.entities.Call.filter({ id: callId });
+            const calls = await localClient.entities.Call.filter({ id: callId });
             const call = calls[0];
             
             if (!call || call.status === 'ended' || call.status === 'declined') {
@@ -120,7 +120,7 @@ export default function CallDialog({ open, onClose, friendName, friendEmail, use
                 await pc.setRemoteDescription(new RTCSessionDescription(call.offer));
                 const answer = await pc.createAnswer();
                 await pc.setLocalDescription(answer);
-                await base44.entities.Call.update(callId, { 
+                await localClient.entities.Call.update(callId, { 
                     answer: answer.toJSON(),
                     status: 'active'
                 });
@@ -128,7 +128,7 @@ export default function CallDialog({ open, onClose, friendName, friendEmail, use
 
             if (call.caller_email === userEmail && call.answer && !pc.remoteDescription) {
                 await pc.setRemoteDescription(new RTCSessionDescription(call.answer));
-                await base44.entities.Call.update(callId, { status: 'active' });
+                await localClient.entities.Call.update(callId, { status: 'active' });
             }
 
             if (call.ice_candidates && call.ice_candidates.length > 0) {
@@ -181,8 +181,8 @@ export default function CallDialog({ open, onClose, friendName, friendEmail, use
 
     return (
         <Dialog open={open} onOpenChange={onClose}>
-            <DialogContent className="bg-zinc-900 border-zinc-800 max-w-2xl">
-                <div className="aspect-video bg-zinc-950 rounded-xl relative overflow-hidden mb-4">
+            <DialogContent className="bg-white border-stone-200 max-w-2xl">
+                <div className="aspect-video bg-stone-900 rounded-xl relative overflow-hidden mb-4">
                     {/* Remote video */}
                     <video
                         ref={remoteVideoRef}
@@ -193,7 +193,7 @@ export default function CallDialog({ open, onClose, friendName, friendEmail, use
                     {!remoteStream && (
                         <div className="absolute inset-0 flex items-center justify-center">
                             <div className="text-center">
-                                <div className="w-24 h-24 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-3xl font-bold mx-auto mb-4">
+                                <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center text-3xl font-bold mx-auto mb-4 text-white">
                                     {friendName?.[0]?.toUpperCase() || 'F'}
                                 </div>
                                 <p className="text-white text-sm">{connectionStatus}</p>
@@ -207,7 +207,7 @@ export default function CallDialog({ open, onClose, friendName, friendEmail, use
                     </div>
                     
                     {/* Local video preview */}
-                    <div className="absolute bottom-4 right-4 w-32 h-24 bg-zinc-800 rounded-lg overflow-hidden">
+                    <div className="absolute bottom-4 right-4 w-32 h-24 bg-stone-100 rounded-lg overflow-hidden">
                         {isVideoOn ? (
                             <video
                                 ref={localVideoRef}
@@ -217,7 +217,7 @@ export default function CallDialog({ open, onClose, friendName, friendEmail, use
                                 className="w-full h-full object-cover mirror"
                             />
                         ) : (
-                            <div className="w-full h-full flex items-center justify-center text-zinc-600">
+                            <div className="w-full h-full flex items-center justify-center text-stone-400">
                                 <VideoOff className="w-6 h-6" />
                             </div>
                         )}
@@ -230,32 +230,32 @@ export default function CallDialog({ open, onClose, friendName, friendEmail, use
                     <motion.button
                         whileTap={{ scale: 0.9 }}
                         onClick={() => setIsMuted(!isMuted)}
-                        className={`p-4 rounded-full ${isMuted ? 'bg-red-500' : 'bg-zinc-800'} hover:opacity-80`}
+                        className={`p-4 rounded-full ${isMuted ? 'bg-red-600' : 'bg-stone-100'} hover:opacity-80`}
                     >
-                        {isMuted ? <MicOff className="w-5 h-5 text-white" /> : <Mic className="w-5 h-5 text-white" />}
+                        {isMuted ? <MicOff className="w-5 h-5 text-white" /> : <Mic className="w-5 h-5 text-stone-800" />}
                     </motion.button>
                     <motion.button
                         whileTap={{ scale: 0.9 }}
                         onClick={() => setIsVideoOn(!isVideoOn)}
-                        className={`p-4 rounded-full ${!isVideoOn ? 'bg-red-500' : 'bg-zinc-800'} hover:opacity-80`}
+                        className={`p-4 rounded-full ${!isVideoOn ? 'bg-red-600' : 'bg-stone-100'} hover:opacity-80`}
                     >
-                        {isVideoOn ? <Video className="w-5 h-5 text-white" /> : <VideoOff className="w-5 h-5 text-white" />}
+                        {isVideoOn ? <Video className="w-5 h-5 text-stone-800" /> : <VideoOff className="w-5 h-5 text-white" />}
                     </motion.button>
                     <motion.button
                         whileTap={{ scale: 0.9 }}
                         onClick={async () => {
                             if (callId) {
-                                await base44.entities.Call.update(callId, { status: 'ended' });
+                                await localClient.entities.Call.update(callId, { status: 'ended' });
                             }
                             onClose();
                         }}
-                        className="p-4 rounded-full bg-red-500 hover:bg-red-600"
+                        className="p-4 rounded-full bg-red-600 hover:bg-red-700"
                     >
                         <PhoneOff className="w-5 h-5 text-white" />
                     </motion.button>
                 </div>
 
-                <p className="text-center text-sm text-zinc-500 mt-2">
+                <p className="text-center text-sm text-stone-500 mt-2">
                     {localStream ? `In call with ${friendName}` : 'Connecting...'}
                 </p>
             </DialogContent>

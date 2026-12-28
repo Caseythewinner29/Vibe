@@ -39,7 +39,7 @@ export default function VideoCard({ post, onLike, isLiked, onSave, onRepost, onF
 
     return (
         <motion.div
-            className="group relative rounded-2xl overflow-hidden bg-zinc-900 cursor-pointer"
+            className="group relative rounded-2xl overflow-hidden bg-white cursor-pointer"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
             initial={{ opacity: 0, y: 20 }}
@@ -59,7 +59,7 @@ export default function VideoCard({ post, onLike, isLiked, onSave, onRepost, onF
                     />
                     
                     {/* Video Preview */}
-                    {post.type === 'video' && post.media_url && (
+                    {post.type === 'video' && /^(data:video\/|.*\.(mp4|webm|mov)(\?|$))/i.test(post.media_url || '') && (
                         <video
                             ref={videoRef}
                             src={post.media_url}
@@ -115,12 +115,12 @@ export default function VideoCard({ post, onLike, isLiked, onSave, onRepost, onF
                         </h3>
                         <div className="flex items-center gap-3">
                             <div className="flex items-center gap-1.5">
-                                <Eye className="w-3.5 h-3.5 text-zinc-400" />
-                                <span className="text-xs text-zinc-400">{formatNumber(post.views)}</span>
+                                <Eye className="w-3.5 h-3.5 text-stone-500" />
+                                <span className="text-xs text-stone-500">{formatNumber(post.views)}</span>
                             </div>
                             <div className="flex items-center gap-1.5">
-                                <Heart className="w-3.5 h-3.5 text-zinc-400" />
-                                <span className="text-xs text-zinc-400">{formatNumber(post.likes)}</span>
+                                <Heart className="w-3.5 h-3.5 text-stone-500" />
+                                <span className="text-xs text-stone-500">{formatNumber(post.likes)}</span>
                             </div>
                         </div>
                     </div>
@@ -136,7 +136,7 @@ export default function VideoCard({ post, onLike, isLiked, onSave, onRepost, onF
                         onLike?.(post);
                     }}
                     className={`p-2 rounded-full backdrop-blur-sm transition-colors ${
-                        isLiked ? 'bg-red-500 text-white' : 'bg-black/60 text-white hover:bg-black/80'
+                        isLiked ? 'bg-red-600 text-white' : 'bg-black/60 text-white hover:bg-black/80'
                     }`}
                 >
                     <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
@@ -148,7 +148,7 @@ export default function VideoCard({ post, onLike, isLiked, onSave, onRepost, onF
                         onFavorite?.(post);
                     }}
                     className={`p-2 rounded-full backdrop-blur-sm transition-colors ${
-                        isFavorited ? 'bg-yellow-500 text-white' : 'bg-black/60 text-white hover:bg-black/80'
+                        isFavorited ? 'bg-amber-500 text-white' : 'bg-black/60 text-white hover:bg-black/80'
                     }`}
                 >
                     <Star className={`w-4 h-4 ${isFavorited ? 'fill-current' : ''}`} />
@@ -177,14 +177,14 @@ export default function VideoCard({ post, onLike, isLiked, onSave, onRepost, onF
 
             {/* Author Info */}
             <div className="p-3 flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-xs font-bold">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center text-xs font-bold text-white">
                 {post.author_name?.[0]?.toUpperCase() || post.created_by?.[0]?.toUpperCase() || 'A'}
             </div>
                 <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-white truncate">
+                    <p className="text-sm font-medium text-stone-800 truncate">
                         {post.author_name || post.created_by?.split('@')?.[0] || 'Anonymous'}
                     </p>
-                    <p className="text-xs text-zinc-500 truncate">{post.category || 'other'}</p>
+                    <p className="text-xs text-stone-500 truncate">{post.category || 'other'}</p>
                 </div>
             </div>
         </motion.div>

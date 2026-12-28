@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { localClient } from '@/api/localClient';
 import { motion } from 'framer-motion';
 import { Gamepad2, Trophy, Clock, Users, Briefcase, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -29,7 +29,7 @@ export default function Games() {
     useEffect(() => {
         const loadUser = async () => {
             try {
-                const userData = await base44.auth.me();
+                const userData = await localClient.auth.me();
                 setUser(userData);
             } catch (e) {}
         };
@@ -40,7 +40,7 @@ export default function Games() {
         queryKey: ['urgent-task', user?.email],
         queryFn: async () => {
             if (!user?.email) return null;
-            const tasks = await base44.entities.Task.filter({ 
+            const tasks = await localClient.entities.Task.filter({ 
                 created_by: user.email,
                 status: { $ne: 'done' }
             });
@@ -59,14 +59,14 @@ export default function Games() {
             const gamesPlayedToday = lastGame === today ? (user.games_played_today || 0) : 0;
             const newCount = gamesPlayedToday + 1;
             
-            await base44.auth.updateMe({
+            await localClient.auth.updateMe({
                 games_played_today: newCount,
                 last_game_date: new Date().toISOString()
             });
             
             const limit = user.games_play_limit || 5;
             if (newCount >= limit) {
-                await base44.auth.updateMe({ games_played_today: 0 });
+                await localClient.auth.updateMe({ games_played_today: 0 });
                 setShowReminder(true);
             }
         }
@@ -95,7 +95,7 @@ export default function Games() {
             description: 'Play together on 1 device',
             icon: '👥',
             component: LocalMultiplayer,
-            color: 'from-violet-500 to-purple-500'
+            color: 'bg-[#5B6B73]'
         },
         {
             id: 'racing',
@@ -103,7 +103,7 @@ export default function Games() {
             description: 'Dodge traffic at high speed',
             icon: '🏎️',
             component: Racing,
-            color: 'from-red-500 to-orange-500'
+            color: 'from-red-600 to-orange-500'
         },
         {
             id: 'space',
@@ -111,7 +111,7 @@ export default function Games() {
             description: 'Defend against aliens',
             icon: '🚀',
             component: SpaceShooter,
-            color: 'from-indigo-500 to-purple-500'
+            color: 'from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))]'
         },
         {
             id: 'tictactoe',
@@ -119,7 +119,7 @@ export default function Games() {
             description: 'Classic 2-player game',
             icon: '⭕',
             component: TicTacToe,
-            color: 'from-blue-500 to-cyan-500'
+            color: 'from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))]'
         },
         {
             id: 'memory',
@@ -127,7 +127,7 @@ export default function Games() {
             description: 'Test your memory',
             icon: '🧠',
             component: MemoryGame,
-            color: 'from-purple-500 to-pink-500'
+            color: 'from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))]'
         },
         {
             id: 'snake',
@@ -135,7 +135,7 @@ export default function Games() {
             description: 'Classic arcade game',
             icon: '🐍',
             component: SnakeGame,
-            color: 'from-green-500 to-emerald-500'
+            color: 'from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))]'
         },
         {
             id: 'flappy',
@@ -151,7 +151,7 @@ export default function Games() {
             description: 'Stack the blocks',
             icon: '🟦',
             component: TetrisGame,
-            color: 'from-indigo-500 to-purple-500'
+            color: 'from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))]'
         },
         {
             id: 'pong',
@@ -159,7 +159,7 @@ export default function Games() {
             description: 'Classic ping pong',
             icon: '🏓',
             component: PongGame,
-            color: 'from-pink-500 to-red-500'
+            color: 'from-[rgb(var(--accent-rgb))] to-red-600'
         },
         {
             id: 'connect4',
@@ -167,7 +167,7 @@ export default function Games() {
             description: 'Connect four in a row',
             icon: '🔴',
             component: Connect4,
-            color: 'from-blue-600 to-blue-400'
+            color: 'from-[rgb(var(--accent-dark-rgb))] to-[rgb(var(--accent-rgb))]'
         }
     ];
 
@@ -175,14 +175,14 @@ export default function Games() {
 
     if (selectedGame && GameComponent && !showDifficultyMenu) {
         return (
-            <div className="min-h-screen bg-[#0A0A0B] py-6 px-4">
+            <div className="min-h-screen bg-[var(--bg-main)] py-6 px-4">
                 <div className="max-w-4xl mx-auto">
                     <button
                         onClick={() => {
                             setSelectedGame(null);
                             setAiDifficulty(null);
                         }}
-                        className="mb-6 text-zinc-500 hover:text-white transition-colors"
+                        className="mb-6 text-stone-500 hover:text-stone-800 transition-colors"
                     >
                         ← Back to Games
                     </button>
@@ -194,39 +194,39 @@ export default function Games() {
 
     if (showDifficultyMenu) {
         return (
-            <div className="min-h-screen bg-[#0A0A0B] py-6 px-4">
+            <div className="min-h-screen bg-[var(--bg-main)] py-6 px-4">
                 <div className="max-w-2xl mx-auto">
                     <button
                         onClick={() => {
                             setShowDifficultyMenu(false);
                             setSelectedGame(null);
                         }}
-                        className="mb-6 text-zinc-500 hover:text-white transition-colors"
+                        className="mb-6 text-stone-500 hover:text-stone-800 transition-colors"
                     >
                         ← Back to Games
                     </button>
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        className="bg-zinc-900 rounded-2xl p-8 border border-zinc-800"
+                        className="bg-white rounded-2xl p-8 border border-stone-200"
                     >
-                        <h3 className="text-2xl font-bold text-white mb-6 text-center">Choose Difficulty</h3>
+                        <h3 className="text-2xl font-bold text-stone-800 mb-6 text-center">Choose Difficulty</h3>
                         <div className="grid gap-4">
                             <Button
                                 onClick={() => startGameWithAI('easy')}
-                                className="bg-green-500 hover:bg-green-600 text-white py-6 text-lg"
+                                className="bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))] text-white py-6 text-lg"
                             >
                                 🟢 Easy - Perfect for beginners
                             </Button>
                             <Button
                                 onClick={() => startGameWithAI('medium')}
-                                className="bg-yellow-500 hover:bg-yellow-600 text-white py-6 text-lg"
+                                className="bg-amber-500 hover:bg-amber-600 text-white py-6 text-lg"
                             >
                                 🟡 Medium - Balanced challenge
                             </Button>
                             <Button
                                 onClick={() => startGameWithAI('hard')}
-                                className="bg-red-500 hover:bg-red-600 text-white py-6 text-lg"
+                                className="bg-red-600 hover:bg-red-700 text-white py-6 text-lg"
                             >
                                 🔴 Hard - Unbeatable AI
                             </Button>
@@ -238,21 +238,21 @@ export default function Games() {
     }
 
     return (
-        <div className="min-h-screen bg-[#0A0A0B] py-6 px-4">
+        <div className="min-h-screen bg-[var(--bg-main)] py-6 px-4">
             <div className="max-w-6xl mx-auto">
                 <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
-                        <Gamepad2 className="w-8 h-8 text-violet-400" />
+                    <h1 className="text-3xl font-bold text-stone-800 mb-2 flex items-center gap-3">
+                        <Gamepad2 className="w-8 h-8 text-[rgb(var(--accent-rgb))]" />
                         Games
                     </h1>
-                    <p className="text-zinc-500">Take a break and play some games</p>
+                    <p className="text-stone-500">Take a break and play some games</p>
                 </div>
 
                 <motion.div
                     onClick={() => navigate(createPageUrl('KCBusiness'))}
                     whileHover={{ y: -4, scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
-                    className="bg-gradient-to-br from-green-600 to-emerald-600 rounded-2xl p-8 cursor-pointer border border-green-500/20 mb-6"
+                    className="bg-gradient-to-br from-[rgb(var(--accent-dark-rgb))] to-[rgb(var(--accent-dark-rgb))] rounded-2xl p-8 cursor-pointer border border-[rgb(var(--accent-rgb)/0.2)] mb-6"
                 >
                     <div className="flex items-center gap-4">
                         <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-4xl backdrop-blur-sm">
@@ -260,7 +260,7 @@ export default function Games() {
                         </div>
                         <div className="flex-1">
                             <h3 className="text-2xl font-bold text-white mb-1">KC Business Empire</h3>
-                            <p className="text-green-100">Build your business empire from scratch!</p>
+                            <p className="text-white/85">Build your business empire from scratch!</p>
                         </div>
                         <Briefcase className="w-8 h-8 text-white/80" />
                     </div>
@@ -271,15 +271,15 @@ export default function Games() {
                         <motion.button
                             key={game.id}
                             onClick={() => handleGameSelect(game.id)}
-                            className="text-left bg-zinc-900/50 rounded-2xl p-6 border border-zinc-800 hover:border-zinc-700 transition-all"
+                            className="text-left bg-white rounded-2xl p-6 border border-stone-200 hover:border-stone-300 transition-all"
                             whileHover={{ y: -4, scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
                         >
-                            <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${game.color} flex items-center justify-center text-4xl mb-4`}>
+                            <div className={`w-16 h-16 rounded-2xl ${game.color} flex items-center justify-center text-4xl mb-4`}>
                                 {game.icon}
                             </div>
-                            <h3 className="text-xl font-bold text-white mb-2">{game.name}</h3>
-                            <p className="text-zinc-500 text-sm">{game.description}</p>
+                            <h3 className="text-xl font-bold text-stone-800 mb-2">{game.name}</h3>
+                            <p className="text-stone-500 text-sm">{game.description}</p>
                         </motion.button>
                     ))}
                 </div>

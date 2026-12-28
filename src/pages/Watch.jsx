@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { base44 } from '@/api/base44Client';
+import { localClient } from '@/api/localClient';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -36,7 +36,7 @@ export default function Watch() {
     useEffect(() => {
         const loadUser = async () => {
             try {
-                const userData = await base44.auth.me();
+                const userData = await localClient.auth.me();
                 setUser(userData);
                 
                 // Track video watch and check limit
@@ -45,7 +45,7 @@ export default function Watch() {
                 const watchedToday = lastWatch === today ? (userData.videos_watched_today || 0) : 0;
                 const newCount = watchedToday + 1;
                 
-                await base44.auth.updateMe({
+                await localClient.auth.updateMe({
                     videos_watched_today: newCount,
                     last_watch_date: new Date().toISOString()
                 });
@@ -54,7 +54,7 @@ export default function Watch() {
                 const limit = userData.video_watch_limit || 10;
                 if (newCount >= limit) {
                     // Reset counter and show reminder
-                    await base44.auth.updateMe({ videos_watched_today: 0 });
+                    await localClient.auth.updateMe({ videos_watched_today: 0 });
                     setShowReminder(true);
                 }
             } catch (e) {}
@@ -66,7 +66,7 @@ export default function Watch() {
     const { data: posts = [], isLoading: postsLoading } = useQuery({
         queryKey: ['all-posts-watch'],
         queryFn: async () => {
-            return base44.entities.Post.filter({ type: { $ne: 'story' } }, '-created_date', 50);
+            return localClient.entities.Post.filter({ type: { $ne: 'story' } }, '-created_date', 50);
         }
     });
 
@@ -83,7 +83,7 @@ export default function Watch() {
     useEffect(() => {
         if (currentPost) {
             // Increment views
-            base44.entities.Post.update(currentPost.id, { 
+            localClient.entities.Post.update(currentPost.id, { 
                 views: (currentPost.views || 0) + 1 
             });
         }
@@ -91,7 +91,7 @@ export default function Watch() {
 
     const { data: comments = [] } = useQuery({
         queryKey: ['comments', currentPost?.id],
-        queryFn: () => base44.entities.Comment.filter({ post_id: currentPost.id }, '-created_date', 50),
+        queryFn: () => localClient.entities.Comment.filter({ post_id: currentPost.id }, '-created_date', 50),
         enabled: !!currentPost?.id
     });
 
@@ -99,7 +99,7 @@ export default function Watch() {
         queryKey: ['userLike', currentPost?.id, user?.email],
         queryFn: async () => {
             if (!user?.email) return null;
-            const likes = await base44.entities.Like.filter({ 
+            const likes = await localClient.entities.Like.filter({ 
                 post_id: currentPost.id, 
                 user_email: user.email 
             });
@@ -112,7 +112,7 @@ export default function Watch() {
         queryKey: ['urgent-task', user?.email],
         queryFn: async () => {
             if (!user?.email) return null;
-            const tasks = await base44.entities.Task.filter({ 
+            const tasks = await localClient.entities.Task.filter({ 
                 created_by: user.email,
                 status: { $ne: 'done' }
             });
@@ -158,13 +158,13 @@ export default function Watch() {
         mutationFn: async () => {
             if (!user || !currentPost) return;
             if (isLiked && userLike) {
-                await base44.entities.Like.delete(userLike.id);
-                await base44.entities.Post.update(currentPost.id, { 
+                await localClient.entities.Like.delete(userLike.id);
+                await localClient.entities.Post.update(currentPost.id, { 
                     likes: Math.max(0, (currentPost?.likes || 0) - 1) 
                 });
             } else {
-                await base44.entities.Like.create({ post_id: currentPost.id, user_email: user.email });
-                await base44.entities.Post.update(currentPost.id, { 
+                await localClient.entities.Like.create({ post_id: currentPost.id, user_email: user.email });
+                await localClient.entities.Post.update(currentPost.id, { 
                     likes: (currentPost?.likes || 0) + 1 
                 });
             }
@@ -179,7 +179,7 @@ export default function Watch() {
     const commentMutation = useMutation({
         mutationFn: async () => {
             if (!commentText.trim() || !user || !currentPost) return;
-            await base44.entities.Comment.create({
+            await localClient.entities.Comment.create({
                 post_id: currentPost.id,
                 content: commentText,
                 author_name: user.full_name || user.email?.split('@')[0],
@@ -213,7 +213,7 @@ export default function Watch() {
     if (postsLoading || !currentPost) {
         return (
             <div className="min-h-screen bg-black flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
+                <div className="w-8 h-8 border-2 border-[rgb(var(--accent-rgb))] border-t-transparent rounded-full animate-spin" />
             </div>
         );
     }
@@ -222,7 +222,7 @@ export default function Watch() {
         <div ref={containerRef} className="fixed inset-0 bg-black z-50">
             {/* Media Container */}
             <div className="absolute inset-0 flex items-center justify-center">
-                {currentPost.type === 'video' && currentPost.media_url ? (
+                {currentPost.type === 'video' && /^(data:video\/|.*\.(mp4|webm|mov)(\?|$))/i.test(currentPost.media_url || '') ? (
                     <video
                         key={currentPost.id}
                         ref={videoRef}
@@ -240,7 +240,7 @@ export default function Watch() {
                 ) : (
                     <img
                         key={currentPost.id}
-                        src={currentPost.media_url || ''}
+                        src={currentPost.thumbnail_url || currentPost.media_url || ''}
                         alt={currentPost.title || 'Content'}
                         className="w-full h-full object-contain"
                     />
@@ -320,7 +320,7 @@ export default function Watch() {
                     whileTap={{ scale: 0.9 }}
                 >
                     <div className={`p-3 rounded-full backdrop-blur-sm transition-colors ${
-                        isSaved ? 'bg-violet-500' : 'bg-black/30 hover:bg-black/50'
+                        isSaved ? 'bg-[rgb(var(--accent-rgb))]' : 'bg-black/30 hover:bg-black/50'
                     }`}>
                         <Bookmark className={`w-6 h-6 text-white ${isSaved ? 'fill-current' : ''}`} />
                     </div>
@@ -355,7 +355,7 @@ export default function Watch() {
             {/* Bottom Info */}
             <div className="absolute bottom-0 left-0 right-20 p-4 z-10">
                 <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-sm font-bold">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center text-sm font-bold text-white">
                         {currentPost.author_name?.[0]?.toUpperCase() || currentPost.created_by?.[0]?.toUpperCase() || 'A'}
                     </div>
                     <div>
@@ -406,7 +406,7 @@ export default function Watch() {
                                         if (!comment || !comment.content) return null;
                                         return (
                                             <div key={comment.id} className="flex gap-3">
-                                                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                                                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center text-xs font-bold flex-shrink-0 text-white">
                                                     {comment.author_name?.[0]?.toUpperCase() || 'A'}
                                                 </div>
                                                 <div>
@@ -436,7 +436,7 @@ export default function Watch() {
                                     onClick={() => commentMutation.mutate()}
                                     disabled={!commentText.trim() || commentMutation.isLoading}
                                     size="icon"
-                                    className="rounded-full bg-violet-500 hover:bg-violet-600"
+                                    className="rounded-full bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
                                 >
                                     <Send className="w-4 h-4" />
                                 </Button>
