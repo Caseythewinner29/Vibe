@@ -1,0 +1,290 @@
+import React, { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
+import { UserPlus, MessageCircle, Check, X, Users, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '../utils';
+
+export default function Friends() {
+    const [user, setUser] = useState(null);
+    const [searchEmail, setSearchEmail] = useState('');
+    const [groupName, setGroupName] = useState('');
+    const [selectedMembers, setSelectedMembers] = useState([]);
+    const navigate = useNavigate();
+    const queryClient = useQueryClient();
+
+    useEffect(() => {
+        const loadUser = async () => {
+            try {
+                const userData = await base44.auth.me();
+                setUser(userData);
+            } catch (e) {
+                base44.auth.redirectToLogin(window.location.href);
+            }
+        };
+        loadUser();
+    }, []);
+
+    const { data: friendships = [] } = useQuery({
+        queryKey: ['friendships', user?.email],
+        queryFn: async () => {
+            const sent = await base44.entities.Friendship.filter({ user_email: user.email });
+            const received = await base44.entities.Friendship.filter({ friend_email: user.email });
+            return [...sent, ...received];
+        },
+        enabled: Boolean(user?.email)
+    });
+
+    const { data: allUsers = [] } = useQuery({
+        queryKey: ['all-users'],
+        queryFn: () => base44.entities.User.list(),
+    });
+
+    const { data: groupChats = [] } = useQuery({
+        queryKey: ['group-chats', user?.email],
+        queryFn: async () => {
+            const groups = await base44.entities.GroupChat.list();
+            return groups.filter(g => g.member_emails?.includes(user.email));
+        },
+        enabled: Boolean(user?.email)
+    });
+
+    const sendRequestMutation = useMutation({
+        mutationFn: (friendEmail) => {
+            base44.entities.Friendship.create({
+                user_email: user.email,
+                friend_email: friendEmail,
+                status: 'pending'
+            });
+            base44.entities.Notification.create({
+                user_email: friendEmail,
+                type: 'friend_request',
+                title: 'New friend request',
+                content: `${user.username || user.full_name || user.email} wants to be your friend`,
+                from_user_email: user.email,
+                action_url: '/Friends'
+            });
+        },
+        onSuccess: () => queryClient.invalidateQueries(['friendships'])
+    });
+
+    const acceptRequestMutation = useMutation({
+        mutationFn: (id) => base44.entities.Friendship.update(id, { status: 'accepted' }),
+        onSuccess: () => queryClient.invalidateQueries(['friendships'])
+    });
+
+    const deleteRequestMutation = useMutation({
+        mutationFn: (id) => base44.entities.Friendship.delete(id),
+        onSuccess: () => queryClient.invalidateQueries(['friendships'])
+    });
+
+    const createGroupMutation = useMutation({
+        mutationFn: () => base44.entities.GroupChat.create({
+            name: groupName,
+            member_emails: [user.email, ...selectedMembers]
+        }),
+        onSuccess: () => {
+            queryClient.invalidateQueries(['group-chats']);
+            setGroupName('');
+            setSelectedMembers([]);
+        }
+    });
+
+    const pendingRequests = friendships.filter(f => 
+        f.status === 'pending' && f.friend_email === user?.email
+    );
+
+    const myFriends = friendships.filter(f => 
+        f.status === 'accepted' && (f.user_email === user?.email || f.friend_email === user?.email)
+    ).map(f => {
+        const friendEmail = f.user_email === user?.email ? f.friend_email : f.user_email;
+        const friendData = allUsers.find(u => u.email === friendEmail);
+        return { ...f, friendEmail, friendData };
+    });
+
+    const handleSendRequest = () => {
+        if (searchEmail && searchEmail !== user?.email) {
+            sendRequestMutation.mutate(searchEmail);
+            setSearchEmail('');
+        }
+    };
+
+    const handleCreateGroup = () => {
+        if (groupName && selectedMembers.length > 0) {
+            createGroupMutation.mutate();
+        }
+    };
+
+    return (
+        <div className="min-h-screen bg-[#0A0A0B] py-6 px-4">
+            <div className="max-w-3xl mx-auto">
+                <h1 className="text-2xl font-bold text-white mb-6">Chats</h1>
+
+                <Tabs defaultValue="friends" className="w-full">
+                    <TabsList className="w-full bg-zinc-900 mb-6">
+                        <TabsTrigger value="friends" className="flex-1">Friends</TabsTrigger>
+                        <TabsTrigger value="groups" className="flex-1">Groups</TabsTrigger>
+                        <TabsTrigger value="requests" className="flex-1">
+                            Requests {pendingRequests.length > 0 && `(${pendingRequests.length})`}
+                        </TabsTrigger>
+                    </TabsList>
+
+                    <TabsContent value="friends">
+                        {/* Add Friend */}
+                        <div className="bg-zinc-900/50 rounded-2xl p-6 border border-zinc-800 mb-6">
+                            <h2 className="text-lg font-semibold text-white mb-4">Add Friend</h2>
+                            <div className="flex gap-3">
+                                <Input
+                                    placeholder="Enter email or username"
+                                    value={searchEmail}
+                                    onChange={(e) => setSearchEmail(e.target.value)}
+                                    onKeyDown={(e) => e.key === 'Enter' && handleSendRequest()}
+                                    className="bg-zinc-800 border-zinc-700 text-white"
+                                />
+                                <Button
+                                    onClick={handleSendRequest}
+                                    disabled={!searchEmail}
+                                    className="bg-violet-500 hover:bg-violet-600"
+                                >
+                                    <UserPlus className="w-4 h-4" />
+                                </Button>
+                            </div>
+                        </div>
+
+                        {/* Friends List */}
+                        <div className="space-y-3">
+                            {myFriends.map((friend) => (
+                                <motion.div
+                                    key={friend.id}
+                                    whileHover={{ scale: 1.02 }}
+                                    className="flex items-center justify-between bg-zinc-900/50 rounded-xl p-4 border border-zinc-800 cursor-pointer"
+                                    onClick={() => navigate(createPageUrl('Messages') + `?friend=${friend.friendEmail}`)}
+                                >
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-lg font-bold">
+                                            {friend.friendData?.username?.[0]?.toUpperCase() || friend.friendData?.full_name?.[0] || friend.friendEmail?.[0]?.toUpperCase()}
+                                        </div>
+                                        <div>
+                                            <p className="text-white font-medium">
+                                                {friend.friendData?.username || friend.friendData?.full_name || friend.friendEmail}
+                                            </p>
+                                            <p className="text-xs text-zinc-500">
+                                                @{friend.friendData?.username || friend.friendEmail?.split('@')[0]}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <MessageCircle className="w-5 h-5 text-violet-400" />
+                                </motion.div>
+                            ))}
+                        </div>
+                    </TabsContent>
+
+                    <TabsContent value="groups">
+                        {/* Create Group */}
+                        <div className="bg-zinc-900/50 rounded-2xl p-6 border border-zinc-800 mb-6">
+                            <h2 className="text-lg font-semibold text-white mb-4">Create Group</h2>
+                            <Input
+                                placeholder="Group name"
+                                value={groupName}
+                                onChange={(e) => setGroupName(e.target.value)}
+                                className="bg-zinc-800 border-zinc-700 text-white mb-3"
+                            />
+                            <div className="space-y-2 mb-3">
+                                {myFriends.map((friend) => (
+                                    <label key={friend.friendEmail} className="flex items-center gap-3 p-2 hover:bg-zinc-800 rounded-lg cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={selectedMembers.includes(friend.friendEmail)}
+                                            onChange={(e) => {
+                                                if (e.target.checked) {
+                                                    setSelectedMembers([...selectedMembers, friend.friendEmail]);
+                                                } else {
+                                                    setSelectedMembers(selectedMembers.filter(m => m !== friend.friendEmail));
+                                                }
+                                            }}
+                                            className="w-4 h-4"
+                                        />
+                                        <span className="text-white text-sm">{friend.friendData?.username || friend.friendData?.full_name}</span>
+                                    </label>
+                                ))}
+                            </div>
+                            <Button
+                                onClick={handleCreateGroup}
+                                disabled={!groupName || selectedMembers.length === 0}
+                                className="w-full bg-violet-500 hover:bg-violet-600"
+                            >
+                                <Plus className="w-4 h-4 mr-2" />
+                                Create Group
+                            </Button>
+                        </div>
+
+                        {/* Groups List */}
+                        <div className="space-y-3">
+                            {groupChats.map((group) => (
+                                <motion.div
+                                    key={group.id}
+                                    whileHover={{ scale: 1.02 }}
+                                    className="flex items-center gap-3 bg-zinc-900/50 rounded-xl p-4 border border-zinc-800 cursor-pointer"
+                                >
+                                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center">
+                                        <Users className="w-6 h-6 text-white" />
+                                    </div>
+                                    <div>
+                                        <p className="text-white font-medium">{group.name}</p>
+                                        <p className="text-xs text-zinc-500">{group.member_emails?.length} members</p>
+                                    </div>
+                                </motion.div>
+                            ))}
+                        </div>
+                    </TabsContent>
+
+                    <TabsContent value="requests">
+                        {pendingRequests.length === 0 ? (
+                            <p className="text-center text-zinc-500 py-8">No pending requests</p>
+                        ) : (
+                            <div className="space-y-3">
+                                {pendingRequests.map((request) => {
+                                    const requestUser = allUsers.find(u => u.email === request.user_email);
+                                    return (
+                                        <div key={request.id} className="flex items-center justify-between bg-zinc-900/50 rounded-xl p-4 border border-zinc-800">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-sm font-bold">
+                                                    {requestUser?.username?.[0]?.toUpperCase() || requestUser?.full_name?.[0] || requestUser?.email?.[0]?.toUpperCase()}
+                                                </div>
+                                                <div>
+                                                    <p className="text-white font-medium">{requestUser?.username || requestUser?.full_name || requestUser?.email}</p>
+                                                    <p className="text-xs text-zinc-500">@{requestUser?.username || requestUser?.email?.split('@')[0]}</p>
+                                                </div>
+                                            </div>
+                                            <div className="flex gap-2">
+                                                <Button
+                                                    size="sm"
+                                                    onClick={() => acceptRequestMutation.mutate(request.id)}
+                                                    className="bg-green-500 hover:bg-green-600"
+                                                >
+                                                    <Check className="w-4 h-4" />
+                                                </Button>
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    onClick={() => deleteRequestMutation.mutate(request.id)}
+                                                    className="border-zinc-700 hover:bg-zinc-800"
+                                                >
+                                                    <X className="w-4 h-4" />
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </TabsContent>
+                </Tabs>
+            </div>
+        </div>
+    );
+}

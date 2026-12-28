@@ -1,0 +1,25 @@
+{
+  "name": "GroupChat",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Group chat name"
+    },
+    "avatar": {
+      "type": "string",
+      "description": "Group avatar URL"
+    },
+    "member_emails": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Array of member email addresses"
+    }
+  },
+  "required": [
+    "name",
+    "member_emails"
+  ]
+}

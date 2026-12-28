@@ -1,0 +1,344 @@
+import React, { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+    Settings, Grid, Bookmark, Heart, Users, 
+    Camera, LogOut, Pencil, Check, X 
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '../utils';
+
+import VideoCard from '../components/feed/VideoCard';
+import ImageCard from '../components/feed/ImageCard';
+
+export default function Profile() {
+    const [user, setUser] = useState(null);
+    const [isEditing, setIsEditing] = useState(false);
+    const [editData, setEditData] = useState({ full_name: '', bio: '', username: '' });
+    const [uploading, setUploading] = useState(false);
+    const fileInputRef = React.useRef(null);
+    const queryClient = useQueryClient();
+
+    useEffect(() => {
+        const loadUser = async () => {
+            try {
+                const userData = await base44.auth.me();
+                setUser(userData);
+                setEditData({
+                    full_name: userData.full_name || '',
+                    bio: userData.bio || '',
+                    username: userData.username || ''
+                });
+            } catch (e) {
+                base44.auth.redirectToLogin(window.location.href);
+            }
+        };
+        loadUser();
+    }, []);
+
+    const { data: myPosts = [] } = useQuery({
+        queryKey: ['myPosts', user?.email],
+        queryFn: () => base44.entities.Post.filter({ 
+            created_by: user.email,
+            type: { $ne: 'story' }
+        }, '-created_date'),
+        enabled: Boolean(user?.email)
+    });
+
+    const { data: myLikes = [] } = useQuery({
+        queryKey: ['myLikes', user?.email],
+        queryFn: async () => {
+            const likes = await base44.entities.Like.filter({ user_email: user.email });
+            const postIds = likes.map(l => l.post_id);
+            if (postIds.length === 0) return [];
+            const posts = await base44.entities.Post.list('-created_date', 200);
+            return posts.filter(p => postIds.includes(p.id));
+        },
+        enabled: Boolean(user?.email)
+    });
+
+    const { data: followers = [] } = useQuery({
+        queryKey: ['followers', user?.email],
+        queryFn: () => base44.entities.Follow.filter({ following_email: user.email }),
+        enabled: Boolean(user?.email)
+    });
+
+    const { data: following = [] } = useQuery({
+        queryKey: ['following', user?.email],
+        queryFn: () => base44.entities.Follow.filter({ follower_email: user.email }),
+        enabled: Boolean(user?.email)
+    });
+
+    const updateProfileMutation = useMutation({
+        mutationFn: async (data) => {
+            await base44.auth.updateMe(data);
+        },
+        onSuccess: async () => {
+            const userData = await base44.auth.me();
+            setUser(userData);
+            setIsEditing(false);
+        }
+    });
+
+    const handleSave = () => {
+        updateProfileMutation.mutate(editData);
+    };
+
+    const handleAvatarUpload = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        setUploading(true);
+        try {
+            const { file_url } = await base44.integrations.Core.UploadFile({ file });
+            await base44.auth.updateMe({ avatar: file_url });
+            const userData = await base44.auth.me();
+            setUser(userData);
+        } catch (error) {
+            console.error('Upload failed', error);
+        } finally {
+            setUploading(false);
+        }
+    };
+
+    const handleLogout = () => {
+        base44.auth.logout();
+    };
+
+    const formatNumber = (num) => {
+        if (!num) return '0';
+        if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+        if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+        return num.toString();
+    };
+
+    const totalViews = myPosts.reduce((sum, post) => sum + (post.views || 0), 0);
+    const totalLikes = myPosts.reduce((sum, post) => sum + (post.likes || 0), 0);
+
+    if (!user) {
+        return (
+            <div className="min-h-screen bg-[#0A0A0B] flex items-center justify-center">
+                <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
+            </div>
+        );
+    }
+
+    return (
+        <div className="min-h-screen bg-[#0A0A0B]">
+            {/* Header */}
+            <header className="sticky top-0 z-40 bg-[#0A0A0B]/80 backdrop-blur-xl border-b border-white/5 p-4">
+                <div className="max-w-4xl mx-auto flex items-center justify-between">
+                    <h1 className="text-xl font-bold text-white">Profile</h1>
+                    <div className="flex items-center gap-2">
+                        <button 
+                            onClick={handleLogout}
+                            className="p-2 hover:bg-zinc-800 rounded-xl text-zinc-400 hover:text-white"
+                        >
+                            <LogOut className="w-5 h-5" />
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            {/* Profile Header */}
+            <div className="max-w-4xl mx-auto px-4 py-8">
+                <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
+                    {/* Avatar */}
+                    <div className="relative">
+                        <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept="image/*"
+                            onChange={handleAvatarUpload}
+                            className="hidden"
+                        />
+                        <div className="w-28 h-28 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 p-1">
+                            {user.avatar ? (
+                                <img
+                                    src={user.avatar}
+                                    alt="Avatar"
+                                    className="w-full h-full rounded-full object-cover"
+                                />
+                            ) : (
+                                <div className="w-full h-full rounded-full bg-zinc-900 flex items-center justify-center text-3xl font-bold text-white">
+                                    {user.username?.[0]?.toUpperCase() || user.full_name?.[0] || user.email?.[0]?.toUpperCase()}
+                                </div>
+                            )}
+                        </div>
+                        <button
+                            onClick={() => fileInputRef.current?.click()}
+                            disabled={uploading}
+                            className="absolute bottom-0 right-0 p-2 bg-violet-500 rounded-full hover:bg-violet-600 transition-colors"
+                        >
+                            {uploading ? (
+                                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                            ) : (
+                                <Camera className="w-4 h-4 text-white" />
+                            )}
+                        </button>
+                    </div>
+
+                    {/* Info */}
+                    <div className="flex-1 text-center md:text-left">
+                        {isEditing ? (
+                            <div className="space-y-3 max-w-sm mx-auto md:mx-0">
+                                <Input
+                                    value={editData.username}
+                                    onChange={(e) => setEditData({...editData, username: e.target.value})}
+                                    placeholder="Username"
+                                    className="bg-zinc-800 border-zinc-700 text-white"
+                                />
+                                <Input
+                                    value={editData.full_name}
+                                    onChange={(e) => setEditData({...editData, full_name: e.target.value})}
+                                    placeholder="Your name"
+                                    className="bg-zinc-800 border-zinc-700 text-white"
+                                />
+                                <Textarea
+                                    value={editData.bio}
+                                    onChange={(e) => setEditData({...editData, bio: e.target.value})}
+                                    placeholder="Tell us about yourself..."
+                                    className="bg-zinc-800 border-zinc-700 text-white"
+                                />
+                                <div className="flex gap-2">
+                                    <Button
+                                        onClick={handleSave}
+                                        disabled={updateProfileMutation.isLoading}
+                                        size="sm"
+                                        className="bg-violet-500 hover:bg-violet-600"
+                                    >
+                                        <Check className="w-4 h-4 mr-1" />
+                                        Save
+                                    </Button>
+                                    <Button
+                                        onClick={() => setIsEditing(false)}
+                                        size="sm"
+                                        variant="outline"
+                                        className="border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+                                    >
+                                        <X className="w-4 h-4 mr-1" />
+                                        Cancel
+                                    </Button>
+                                </div>
+                            </div>
+                        ) : (
+                            <>
+                                <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
+                                    <h2 className="text-2xl font-bold text-white">
+                                        {user.username || user.full_name || 'Anonymous'}
+                                    </h2>
+                                    <button
+                                        onClick={() => setIsEditing(true)}
+                                        className="p-1.5 hover:bg-zinc-800 rounded-lg"
+                                    >
+                                        <Pencil className="w-4 h-4 text-zinc-400" />
+                                    </button>
+                                </div>
+                                <p className="text-zinc-400 mb-4">@{user.username || user.email?.split('@')[0]}</p>
+                                {user.bio && (
+                                    <p className="text-zinc-300 mb-4 max-w-md">{user.bio}</p>
+                                )}
+                            </>
+                        )}
+
+                        {/* Stats */}
+                        <div className="flex items-center justify-center md:justify-start gap-6 mt-4">
+                            <div className="text-center">
+                                <p className="text-xl font-bold text-white">{myPosts.length}</p>
+                                <p className="text-xs text-zinc-500">Posts</p>
+                            </div>
+                            <div className="text-center">
+                                <p className="text-xl font-bold text-white">{formatNumber(followers.length)}</p>
+                                <p className="text-xs text-zinc-500">Followers</p>
+                            </div>
+                            <div className="text-center">
+                                <p className="text-xl font-bold text-white">{formatNumber(following.length)}</p>
+                                <p className="text-xs text-zinc-500">Following</p>
+                            </div>
+                            <div className="text-center">
+                                <p className="text-xl font-bold text-white">{formatNumber(totalViews)}</p>
+                                <p className="text-xs text-zinc-500">Views</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Content Tabs */}
+            <Tabs defaultValue="posts" className="max-w-7xl mx-auto px-4 pb-20">
+                <TabsList className="w-full max-w-md mx-auto bg-zinc-900/50 rounded-xl p-1 mb-6">
+                    <TabsTrigger 
+                        value="posts" 
+                        className="flex-1 rounded-lg data-[state=active]:bg-violet-500 data-[state=active]:text-white"
+                    >
+                        <Grid className="w-4 h-4 mr-2" />
+                        Posts
+                    </TabsTrigger>
+                    <TabsTrigger 
+                        value="liked"
+                        className="flex-1 rounded-lg data-[state=active]:bg-violet-500 data-[state=active]:text-white"
+                    >
+                        <Heart className="w-4 h-4 mr-2" />
+                        Liked
+                    </TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="posts">
+                    {myPosts.length === 0 ? (
+                        <div className="text-center py-20">
+                            <div className="w-16 h-16 rounded-full bg-zinc-800 flex items-center justify-center mx-auto mb-4">
+                                <Grid className="w-6 h-6 text-zinc-600" />
+                            </div>
+                            <p className="text-zinc-500 mb-4">No posts yet</p>
+                            <Link to={createPageUrl('Create')}>
+                                <Button className="bg-violet-500 hover:bg-violet-600">
+                                    Create your first post
+                                </Button>
+                            </Link>
+                        </div>
+                    ) : (
+                        <div className="columns-2 md:columns-3 lg:columns-4 gap-4">
+                            {myPosts.map((post, index) => (
+                                post.type === 'video' ? (
+                                    <div key={post.id} className="break-inside-avoid mb-4">
+                                        <VideoCard post={post} />
+                                    </div>
+                                ) : (
+                                    <ImageCard key={post.id} post={post} index={index} />
+                                )
+                            ))}
+                        </div>
+                    )}
+                </TabsContent>
+
+                <TabsContent value="liked">
+                    {myLikes.length === 0 ? (
+                        <div className="text-center py-20">
+                            <div className="w-16 h-16 rounded-full bg-zinc-800 flex items-center justify-center mx-auto mb-4">
+                                <Heart className="w-6 h-6 text-zinc-600" />
+                            </div>
+                            <p className="text-zinc-500">No liked posts yet</p>
+                        </div>
+                    ) : (
+                        <div className="columns-2 md:columns-3 lg:columns-4 gap-4">
+                            {myLikes.map((post, index) => (
+                                post.type === 'video' ? (
+                                    <div key={post.id} className="break-inside-avoid mb-4">
+                                        <VideoCard post={post} />
+                                    </div>
+                                ) : (
+                                    <ImageCard key={post.id} post={post} index={index} />
+                                )
+                            ))}
+                        </div>
+                    )}
+                </TabsContent>
+            </Tabs>
+        </div>
+    );
+}

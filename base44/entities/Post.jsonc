@@ -1,0 +1,85 @@
+{
+  "name": "Post",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": [
+        "video",
+        "image",
+        "story"
+      ],
+      "description": "Type of content"
+    },
+    "title": {
+      "type": "string",
+      "description": "Post title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Post description"
+    },
+    "media_url": {
+      "type": "string",
+      "description": "URL to the media file"
+    },
+    "thumbnail_url": {
+      "type": "string",
+      "description": "Thumbnail image URL"
+    },
+    "duration": {
+      "type": "number",
+      "description": "Video duration in seconds"
+    },
+    "views": {
+      "type": "number",
+      "default": 0
+    },
+    "likes": {
+      "type": "number",
+      "default": 0
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "lifestyle",
+        "tech",
+        "travel",
+        "food",
+        "fashion",
+        "music",
+        "art",
+        "sports",
+        "gaming",
+        "education",
+        "comedy",
+        "other"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "For stories - when it expires"
+    },
+    "author_name": {
+      "type": "string"
+    },
+    "author_avatar": {
+      "type": "string"
+    },
+    "is_featured": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "type",
+    "media_url"
+  ]
+}
