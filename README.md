@@ -1,19 +1,19 @@
 # Vibe
 
-Hi, I'm Casey, and I made Vibe because I wanted one app that had all the parts of social media I actually like.
+Vibe is a social-media application I developed to combine several established forms of online interaction within a single platform. It integrates video discovery, visual curation, ephemeral sharing, messaging, and games—functions that are ordinarily distributed across separate services.
 
-Vibe mixes the best of YouTube, Pinterest, and Snapchat. I can watch and discover videos, save visual ideas to boards like Pinterest, and share quick moments with friends like Snapchat - without switching between three different apps. It is the biggest app I have built so far and the one I keep adding to.
+The objective was not simply to reproduce existing applications, but to examine how their strongest features could operate within a coherent user experience. Vibe is the largest application I have developed to date and continues to serve as a platform for exploring social product design and implementation.
 
-What it does:
+## Features
 
-- **Discover and Watch** - find videos and content worth watching.
-- **Boards** - collect and organize ideas, pictures, and inspiration into boards.
-- **Stories** - share quick moments with friends that do not need to live forever.
-- **Friends and messages** - follow friends, message them, and keep up with notifications.
-- **Games** - play games right inside the app.
-- **Create** - post my own content, not just scroll through everyone else's.
-- **Profile** - my posts, favorites, and followers all in one place.
+- **Discover and Watch:** Browse and view video content.
+- **Boards:** Collect and organize images, ideas, and other visual material.
+- **Stories:** Share short-lived updates with friends.
+- **Friends and messaging:** Follow other users, exchange messages, and receive notifications.
+- **Games:** Access interactive games within the application.
+- **Content creation:** Publish original posts and media.
+- **Profiles:** Present posts, favorites, followers, and account information in one place.
 
-Every social app does one thing well and the rest badly. Vibe is my attempt at putting the good parts together in a way that actually makes sense to me.
+I built Vibe to study how distinct social-media models can be integrated without losing clarity. The project reflects my interest in product design, user behavior, and the development of consumer-facing software.
 
-I originally built this on Base44 and copied the code here to GitHub so I have my own copy of it. The app still uses Base44 for its data and logins for now.
+The project was originally developed on Base44. Its source code is now maintained in this repository.
