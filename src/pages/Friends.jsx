@@ -120,12 +120,12 @@ export default function Friends() {
     };
 
     return (
-        <div className="min-h-screen bg-[var(--bg-main)] py-6 px-4">
+        <div className="min-h-screen bg-[#0A0A0B] py-6 px-4">
             <div className="max-w-3xl mx-auto">
-                <h1 className="text-2xl font-bold text-stone-800 mb-6">Chats</h1>
+                <h1 className="text-2xl font-bold text-white mb-6">Chats</h1>
 
                 <Tabs defaultValue="friends" className="w-full">
-                    <TabsList className="w-full bg-white mb-6">
+                    <TabsList className="w-full bg-zinc-900 mb-6">
                         <TabsTrigger value="friends" className="flex-1">Friends</TabsTrigger>
                         <TabsTrigger value="groups" className="flex-1">Groups</TabsTrigger>
                         <TabsTrigger value="requests" className="flex-1">
@@ -135,20 +135,20 @@ export default function Friends() {
 
                     <TabsContent value="friends">
                         {/* Add Friend */}
-                        <div className="bg-white rounded-2xl p-6 border border-stone-200 mb-6">
-                            <h2 className="text-lg font-semibold text-stone-800 mb-4">Add Friend</h2>
+                        <div className="bg-zinc-900/50 rounded-2xl p-6 border border-zinc-800 mb-6">
+                            <h2 className="text-lg font-semibold text-white mb-4">Add Friend</h2>
                             <div className="flex gap-3">
                                 <Input
                                     placeholder="Enter email or username"
                                     value={searchEmail}
                                     onChange={(e) => setSearchEmail(e.target.value)}
                                     onKeyDown={(e) => e.key === 'Enter' && handleSendRequest()}
-                                    className="bg-stone-100 border-stone-300 text-stone-800"
+                                    className="bg-zinc-800 border-zinc-700 text-white"
                                 />
                                 <Button
                                     onClick={handleSendRequest}
                                     disabled={!searchEmail}
-                                    className="bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
+                                    className="bg-violet-500 hover:bg-violet-600"
                                 >
                                     <UserPlus className="w-4 h-4" />
                                 </Button>
@@ -161,23 +161,23 @@ export default function Friends() {
                                 <motion.div
                                     key={friend.id}
                                     whileHover={{ scale: 1.02 }}
-                                    className="flex items-center justify-between bg-white rounded-xl p-4 border border-stone-200 cursor-pointer"
+                                    className="flex items-center justify-between bg-zinc-900/50 rounded-xl p-4 border border-zinc-800 cursor-pointer"
                                     onClick={() => navigate(createPageUrl('Messages') + `?friend=${friend.friendEmail}`)}
                                 >
                                     <div className="flex items-center gap-3">
-                                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center text-lg font-bold text-white">
+                                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-lg font-bold">
                                             {friend.friendData?.username?.[0]?.toUpperCase() || friend.friendData?.full_name?.[0] || friend.friendEmail?.[0]?.toUpperCase()}
                                         </div>
                                         <div>
-                                            <p className="text-stone-800 font-medium">
+                                            <p className="text-white font-medium">
                                                 {friend.friendData?.username || friend.friendData?.full_name || friend.friendEmail}
                                             </p>
-                                            <p className="text-xs text-stone-500">
+                                            <p className="text-xs text-zinc-500">
                                                 @{friend.friendData?.username || friend.friendEmail?.split('@')[0]}
                                             </p>
                                         </div>
                                     </div>
-                                    <MessageCircle className="w-5 h-5 text-[rgb(var(--accent-rgb))]" />
+                                    <MessageCircle className="w-5 h-5 text-violet-400" />
                                 </motion.div>
                             ))}
                         </div>
@@ -185,17 +185,17 @@ export default function Friends() {
 
                     <TabsContent value="groups">
                         {/* Create Group */}
-                        <div className="bg-white rounded-2xl p-6 border border-stone-200 mb-6">
-                            <h2 className="text-lg font-semibold text-stone-800 mb-4">Create Group</h2>
+                        <div className="bg-zinc-900/50 rounded-2xl p-6 border border-zinc-800 mb-6">
+                            <h2 className="text-lg font-semibold text-white mb-4">Create Group</h2>
                             <Input
                                 placeholder="Group name"
                                 value={groupName}
                                 onChange={(e) => setGroupName(e.target.value)}
-                                className="bg-stone-100 border-stone-300 text-stone-800 mb-3"
+                                className="bg-zinc-800 border-zinc-700 text-white mb-3"
                             />
                             <div className="space-y-2 mb-3">
                                 {myFriends.map((friend) => (
-                                    <label key={friend.friendEmail} className="flex items-center gap-3 p-2 hover:bg-stone-100 rounded-lg cursor-pointer">
+                                    <label key={friend.friendEmail} className="flex items-center gap-3 p-2 hover:bg-zinc-800 rounded-lg cursor-pointer">
                                         <input
                                             type="checkbox"
                                             checked={selectedMembers.includes(friend.friendEmail)}
@@ -208,14 +208,14 @@ export default function Friends() {
                                             }}
                                             className="w-4 h-4"
                                         />
-                                        <span className="text-stone-800 text-sm">{friend.friendData?.username || friend.friendData?.full_name}</span>
+                                        <span className="text-white text-sm">{friend.friendData?.username || friend.friendData?.full_name}</span>
                                     </label>
                                 ))}
                             </div>
                             <Button
                                 onClick={handleCreateGroup}
                                 disabled={!groupName || selectedMembers.length === 0}
-                                className="w-full bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
+                                className="w-full bg-violet-500 hover:bg-violet-600"
                             >
                                 <Plus className="w-4 h-4 mr-2" />
                                 Create Group
@@ -228,14 +228,14 @@ export default function Friends() {
                                 <motion.div
                                     key={group.id}
                                     whileHover={{ scale: 1.02 }}
-                                    className="flex items-center gap-3 bg-white rounded-xl p-4 border border-stone-200 cursor-pointer"
+                                    className="flex items-center gap-3 bg-zinc-900/50 rounded-xl p-4 border border-zinc-800 cursor-pointer"
                                 >
-                                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center">
+                                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center">
                                         <Users className="w-6 h-6 text-white" />
                                     </div>
                                     <div>
-                                        <p className="text-stone-800 font-medium">{group.name}</p>
-                                        <p className="text-xs text-stone-500">{group.member_emails?.length} members</p>
+                                        <p className="text-white font-medium">{group.name}</p>
+                                        <p className="text-xs text-zinc-500">{group.member_emails?.length} members</p>
                                     </div>
                                 </motion.div>
                             ))}
@@ -244,27 +244,27 @@ export default function Friends() {
 
                     <TabsContent value="requests">
                         {pendingRequests.length === 0 ? (
-                            <p className="text-center text-stone-500 py-8">No pending requests</p>
+                            <p className="text-center text-zinc-500 py-8">No pending requests</p>
                         ) : (
                             <div className="space-y-3">
                                 {pendingRequests.map((request) => {
                                     const requestUser = allUsers.find(u => u.email === request.user_email);
                                     return (
-                                        <div key={request.id} className="flex items-center justify-between bg-white rounded-xl p-4 border border-stone-200">
+                                        <div key={request.id} className="flex items-center justify-between bg-zinc-900/50 rounded-xl p-4 border border-zinc-800">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center text-sm font-bold text-white">
+                                                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-sm font-bold">
                                                     {requestUser?.username?.[0]?.toUpperCase() || requestUser?.full_name?.[0] || requestUser?.email?.[0]?.toUpperCase()}
                                                 </div>
                                                 <div>
-                                                    <p className="text-stone-800 font-medium">{requestUser?.username || requestUser?.full_name || requestUser?.email}</p>
-                                                    <p className="text-xs text-stone-500">@{requestUser?.username || requestUser?.email?.split('@')[0]}</p>
+                                                    <p className="text-white font-medium">{requestUser?.username || requestUser?.full_name || requestUser?.email}</p>
+                                                    <p className="text-xs text-zinc-500">@{requestUser?.username || requestUser?.email?.split('@')[0]}</p>
                                                 </div>
                                             </div>
                                             <div className="flex gap-2">
                                                 <Button
                                                     size="sm"
                                                     onClick={() => acceptRequestMutation.mutate(request.id)}
-                                                    className="bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
+                                                    className="bg-green-500 hover:bg-green-600"
                                                 >
                                                     <Check className="w-4 h-4" />
                                                 </Button>
@@ -272,7 +272,7 @@ export default function Friends() {
                                                     size="sm"
                                                     variant="outline"
                                                     onClick={() => deleteRequestMutation.mutate(request.id)}
-                                                    className="border-stone-300 hover:bg-stone-100"
+                                                    className="border-zinc-700 hover:bg-zinc-800"
                                                 >
                                                     <X className="w-4 h-4" />
                                                 </Button>

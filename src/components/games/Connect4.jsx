@@ -201,14 +201,14 @@ export default function Connect4({ sessionId, isMultiplayer, onGameEnd, aiDiffic
     };
 
     return (
-        <div className="bg-white rounded-2xl p-8 border border-stone-200">
+        <div className="bg-zinc-900/50 rounded-2xl p-8 border border-zinc-800">
             <div className="max-w-md mx-auto">
                 <div className="text-center mb-4">
-                    <h2 className="text-2xl font-bold text-stone-800 mb-2">Connect 4</h2>
+                    <h2 className="text-2xl font-bold text-white mb-2">Connect 4</h2>
                     {winner ? (
                         <p className="text-xl text-green-400">Player {winner} wins! 🎉</p>
                     ) : (
-                        <p className="text-stone-500">
+                        <p className="text-zinc-400">
                             {aiDifficulty 
                                 ? (currentPlayer === 1 ? "Your turn" : isAIThinking ? "AI thinking..." : "AI's turn")
                                 : isMultiplayer 
@@ -235,7 +235,7 @@ export default function Connect4({ sessionId, isMultiplayer, onGameEnd, aiDiffic
                                             initial={{ scale: 0 }}
                                             animate={{ scale: 1 }}
                                             className={`absolute inset-1 rounded-full ${
-                                                cell === 1 ? 'bg-red-600' : 'bg-amber-400'
+                                                cell === 1 ? 'bg-red-500' : 'bg-yellow-400'
                                             }`}
                                         />
                                     )}
@@ -247,7 +247,7 @@ export default function Connect4({ sessionId, isMultiplayer, onGameEnd, aiDiffic
 
                 <Button
                     onClick={reset}
-                    className="w-full bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
+                    className="w-full bg-violet-500 hover:bg-violet-600"
                 >
                     <RotateCcw className="w-4 h-4 mr-2" />
                     New Game

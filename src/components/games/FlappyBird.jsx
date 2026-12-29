@@ -82,11 +82,11 @@ export default function FlappyBird() {
     };
 
     return (
-        <div className="bg-white rounded-2xl p-8 border border-stone-200">
+        <div className="bg-zinc-900/50 rounded-2xl p-8 border border-zinc-800">
             <div className="max-w-md mx-auto">
                 <div className="text-center mb-4">
-                    <h2 className="text-2xl font-bold text-stone-800 mb-2">Flappy Bird</h2>
-                    <p className="text-stone-500">Score: {score}</p>
+                    <h2 className="text-2xl font-bold text-white mb-2">Flappy Bird</h2>
+                    <p className="text-zinc-400">Score: {score}</p>
                 </div>
 
                 <div
@@ -95,7 +95,7 @@ export default function FlappyBird() {
                 >
                     {/* Bird */}
                     <div
-                        className="absolute w-10 h-10 bg-amber-400 rounded-full"
+                        className="absolute w-10 h-10 bg-yellow-400 rounded-full"
                         style={{
                             left: '40px',
                             top: `${birdY}px`,
@@ -127,15 +127,15 @@ export default function FlappyBird() {
 
                     {!gameStarted && (
                         <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-                            <p className="text-stone-800 text-xl font-bold">Click to Start</p>
+                            <p className="text-white text-xl font-bold">Click to Start</p>
                         </div>
                     )}
 
                     {gameOver && (
                         <div className="absolute inset-0 flex items-center justify-center bg-black/50">
                             <div className="text-center">
-                                <p className="text-stone-800 text-2xl font-bold mb-2">Game Over!</p>
-                                <p className="text-stone-800 mb-4">Score: {score}</p>
+                                <p className="text-white text-2xl font-bold mb-2">Game Over!</p>
+                                <p className="text-white mb-4">Score: {score}</p>
                             </div>
                         </div>
                     )}
@@ -143,7 +143,7 @@ export default function FlappyBird() {
 
                 <Button
                     onClick={reset}
-                    className="w-full mt-4 bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
+                    className="w-full mt-4 bg-violet-500 hover:bg-violet-600"
                 >
                     <RotateCcw className="w-4 h-4 mr-2" />
                     New Game

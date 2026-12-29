@@ -83,29 +83,29 @@ export default function PongGame() {
     };
 
     return (
-        <div className="bg-white rounded-2xl p-8 border border-stone-200">
+        <div className="bg-zinc-900/50 rounded-2xl p-8 border border-zinc-800">
             <div className="max-w-2xl mx-auto">
                 <div className="text-center mb-4">
-                    <h2 className="text-2xl font-bold text-stone-800 mb-2">Pong</h2>
-                    <div className="flex justify-center gap-8 text-stone-500">
+                    <h2 className="text-2xl font-bold text-white mb-2">Pong</h2>
+                    <div className="flex justify-center gap-8 text-zinc-400">
                         <span>Player 1: {score.player1}</span>
                         <span>Player 2: {score.player2}</span>
                     </div>
                 </div>
 
-                <div className="relative w-full h-[500px] bg-stone-900 rounded-xl overflow-hidden">
+                <div className="relative w-full h-[500px] bg-zinc-950 rounded-xl overflow-hidden">
                     {/* Center line */}
-                    <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-stone-200 opacity-50" />
+                    <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-zinc-700 opacity-50" />
                     
                     {/* Player 1 paddle */}
                     <div
-                        className="absolute w-3 h-24 bg-[rgb(var(--accent-rgb))] rounded"
+                        className="absolute w-3 h-24 bg-violet-500 rounded"
                         style={{ left: '10px', top: `${player1Y}px` }}
                     />
                     
                     {/* Player 2 paddle */}
                     <div
-                        className="absolute w-3 h-24 bg-[rgb(var(--accent-rgb))] rounded"
+                        className="absolute w-3 h-24 bg-fuchsia-500 rounded"
                         style={{ right: '10px', top: `${player2Y}px` }}
                     />
                     
@@ -117,7 +117,7 @@ export default function PongGame() {
 
                     {!gameStarted && (
                         <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-                            <div className="text-center text-stone-800">
+                            <div className="text-center text-white">
                                 <p className="mb-2">W/S - Player 1</p>
                                 <p className="mb-4">↑/↓ - Player 2</p>
                             </div>
@@ -127,7 +127,7 @@ export default function PongGame() {
 
                 <Button
                     onClick={startGame}
-                    className="w-full mt-4 bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
+                    className="w-full mt-4 bg-violet-500 hover:bg-violet-600"
                 >
                     <RotateCcw className="w-4 h-4 mr-2" />
                     {gameStarted ? 'Restart' : 'Start Game'}

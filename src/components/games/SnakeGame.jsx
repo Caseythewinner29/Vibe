@@ -92,18 +92,18 @@ export default function SnakeGame() {
     }, [direction, food, gameOver, isPlaying, generateFood]);
 
     return (
-        <div className="bg-white rounded-2xl p-8 border border-stone-200">
+        <div className="bg-zinc-900/50 rounded-2xl p-8 border border-zinc-800">
             <div className="max-w-2xl mx-auto">
                 <div className="text-center mb-6">
-                    <h2 className="text-2xl font-bold text-stone-800 mb-2">Snake</h2>
-                    <p className="text-stone-500">Score: {score}</p>
+                    <h2 className="text-2xl font-bold text-white mb-2">Snake</h2>
+                    <p className="text-zinc-400">Score: {score}</p>
                     {gameOver && (
-                        <p className="text-red-600 font-semibold mt-2">Game Over!</p>
+                        <p className="text-red-400 font-semibold mt-2">Game Over!</p>
                     )}
                 </div>
 
                 <div 
-                    className="bg-stone-100 rounded-xl mx-auto mb-6 border-2 border-stone-300"
+                    className="bg-zinc-800 rounded-xl mx-auto mb-6 border-2 border-zinc-700"
                     style={{ 
                         width: GRID_SIZE * CELL_SIZE,
                         height: GRID_SIZE * CELL_SIZE,
@@ -123,7 +123,7 @@ export default function SnakeGame() {
                         />
                     ))}
                     <div
-                        className="absolute bg-red-600 rounded-full"
+                        className="absolute bg-red-500 rounded-full"
                         style={{
                             width: CELL_SIZE - 4,
                             height: CELL_SIZE - 4,
@@ -139,7 +139,7 @@ export default function SnakeGame() {
                         <Button
                             onClick={() => changeDirection({ x: 0, y: -1 })}
                             variant="outline"
-                            className="border-stone-300 hover:bg-stone-100"
+                            className="border-zinc-700 hover:bg-zinc-800"
                         >
                             <ArrowUp className="w-5 h-5" />
                         </Button>
@@ -147,21 +147,21 @@ export default function SnakeGame() {
                         <Button
                             onClick={() => changeDirection({ x: -1, y: 0 })}
                             variant="outline"
-                            className="border-stone-300 hover:bg-stone-100"
+                            className="border-zinc-700 hover:bg-zinc-800"
                         >
                             <ArrowLeft className="w-5 h-5" />
                         </Button>
                         <Button
                             onClick={() => changeDirection({ x: 0, y: 1 })}
                             variant="outline"
-                            className="border-stone-300 hover:bg-stone-100"
+                            className="border-zinc-700 hover:bg-zinc-800"
                         >
                             <ArrowDown className="w-5 h-5" />
                         </Button>
                         <Button
                             onClick={() => changeDirection({ x: 1, y: 0 })}
                             variant="outline"
-                            className="border-stone-300 hover:bg-stone-100"
+                            className="border-zinc-700 hover:bg-zinc-800"
                         >
                             <ArrowRight className="w-5 h-5" />
                         </Button>
@@ -170,13 +170,13 @@ export default function SnakeGame() {
 
                 <Button
                     onClick={resetGame}
-                    className="w-full bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
+                    className="w-full bg-violet-500 hover:bg-violet-600"
                 >
                     <RotateCcw className="w-4 h-4 mr-2" />
                     {isPlaying ? 'Restart' : 'Start Game'}
                 </Button>
 
-                <p className="text-center text-xs text-stone-500 mt-4">
+                <p className="text-center text-xs text-zinc-500 mt-4">
                     Use arrow keys to control the snake
                 </p>
             </div>

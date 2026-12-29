@@ -134,18 +134,18 @@ export default function Home() {
     const imagePosts = posts.filter(p => p.type === 'image');
 
     return (
-        <div className="min-h-screen bg-[var(--bg-main)]">
+        <div className="min-h-screen bg-[#0A0A0B]">
             {/* Header */}
-            <header className="sticky top-0 z-40 bg-[rgb(var(--bg-rgb)/0.85)] backdrop-blur-xl border-b border-stone-200">
+            <header className="sticky top-0 z-40 bg-[#0A0A0B]/80 backdrop-blur-xl border-b border-white/5">
                 <div className="max-w-7xl mx-auto px-4 py-4">
                     <div className="flex items-center justify-between mb-4">
-                        <h1 className="text-2xl font-bold text-[rgb(var(--accent-dark-rgb))]">
+                        <h1 className="text-2xl font-bold bg-gradient-to-r from-violet-400 to-fuchsia-400 bg-clip-text text-transparent">
                             Vibe
                         </h1>
                         <div className="flex gap-2">
                             <Link to={createPageUrl('Games')}>
                                 <motion.button
-                                    className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-stone-500 hover:text-stone-800 transition-all"
+                                    className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-zinc-500 hover:text-white transition-all"
                                     whileTap={{ scale: 0.95 }}
                                 >
                                     <Gamepad2 className="w-4 h-4" />
@@ -156,8 +156,8 @@ export default function Home() {
                                 onClick={() => setFeedType('forYou')}
                                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
                                     feedType === 'forYou' 
-                                        ? 'bg-[rgb(var(--accent-rgb)/0.2)] text-[rgb(var(--accent-rgb))]' 
-                                        : 'text-stone-500 hover:text-stone-800'
+                                        ? 'bg-violet-500/20 text-violet-400' 
+                                        : 'text-zinc-500 hover:text-white'
                                 }`}
                                 whileTap={{ scale: 0.95 }}
                             >
@@ -168,8 +168,8 @@ export default function Home() {
                                 onClick={() => setFeedType('trending')}
                                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
                                     feedType === 'trending' 
-                                        ? 'bg-[rgb(var(--accent-rgb)/0.2)] text-[rgb(var(--accent-rgb))]' 
-                                        : 'text-stone-500 hover:text-stone-800'
+                                        ? 'bg-violet-500/20 text-violet-400' 
+                                        : 'text-zinc-500 hover:text-white'
                                 }`}
                                 whileTap={{ scale: 0.95 }}
                             >
@@ -183,7 +183,7 @@ export default function Home() {
 
             {/* Stories */}
             {stories.length > 0 && (
-                <section className="border-b border-stone-200">
+                <section className="border-b border-white/5">
                     <StoriesBar stories={stories} currentUser={user} />
                 </section>
             )}
@@ -204,8 +204,8 @@ export default function Home() {
                         {/* Featured Videos Section */}
                         {videosPosts.length > 0 && (
                             <section className="mb-8">
-                                <h2 className="text-lg font-semibold text-stone-800 mb-4 flex items-center gap-2">
-                                    <span className="w-1 h-5 bg-[rgb(var(--accent-rgb))] rounded-full" />
+                                <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                                    <span className="w-1 h-5 bg-violet-500 rounded-full" />
                                     Videos
                                 </h2>
                                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
@@ -229,8 +229,8 @@ export default function Home() {
                         {/* Pinterest-style Image Grid */}
                         {imagePosts.length > 0 && (
                             <section>
-                                <h2 className="text-lg font-semibold text-stone-800 mb-4 flex items-center gap-2">
-                                    <span className="w-1 h-5 bg-[rgb(var(--accent-rgb))] rounded-full" />
+                                <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                                    <span className="w-1 h-5 bg-fuchsia-500 rounded-full" />
                                     Pins
                                 </h2>
                                 <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4">
@@ -252,11 +252,11 @@ export default function Home() {
 
                         {posts.length === 0 && (
                             <div className="flex flex-col items-center justify-center py-20 text-center">
-                                <div className="w-20 h-20 rounded-full bg-stone-100 flex items-center justify-center mb-4">
-                                    <Sparkles className="w-8 h-8 text-stone-400" />
+                                <div className="w-20 h-20 rounded-full bg-zinc-800 flex items-center justify-center mb-4">
+                                    <Sparkles className="w-8 h-8 text-zinc-600" />
                                 </div>
-                                <h3 className="text-lg font-medium text-stone-800 mb-2">No content yet</h3>
-                                <p className="text-stone-500 max-w-sm">
+                                <h3 className="text-lg font-medium text-white mb-2">No content yet</h3>
+                                <p className="text-zinc-500 max-w-sm">
                                     Be the first to share something amazing!
                                 </p>
                             </div>

@@ -111,7 +111,7 @@ export default function Stories() {
             {/* Header */}
             <div className="absolute top-8 left-4 right-4 flex items-center justify-between z-20">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center text-sm font-bold text-white">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-sm font-bold">
                         {currentStory.author_name?.[0] || currentStory.created_by?.[0]?.toUpperCase()}
                     </div>
                     <div>

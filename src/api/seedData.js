@@ -23,7 +23,7 @@ function placeholder(emoji, background, circle) {
     `<rect width="600" height="750" fill="${background}"/>` +
     `<circle cx="300" cy="340" r="150" fill="${circle}"/>` +
     `<text x="300" y="395" font-size="150" text-anchor="middle">${emoji}</text>` +
-    `<text x="300" y="660" font-family="sans-serif" font-size="30" fill="#78716c" text-anchor="middle">demo post</text>` +
+    `<text x="300" y="660" font-family="sans-serif" font-size="30" fill="#a1a1aa" text-anchor="middle">demo post</text>` +
     `</svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
@@ -126,7 +126,7 @@ export function buildSeed() {
       likes: 18,
       emoji: "💻",
       background: "#E3E8DD",
-      circle: "#CBD6C2",
+      circle: "#C2D2E6",
     }),
     post("seed-post-4", daysAgo(1), demoEmail(3), {
       title: "Demo post: weekend trail",
@@ -245,7 +245,7 @@ export function buildSeed() {
       expires_at: daysFromNow(7),
       emoji: "✨",
       background: "#E9EDE4",
-      circle: "#D6DEC9",
+      circle: "#CDDCEC",
     }),
   ];
 
@@ -540,8 +540,8 @@ export const DEFAULT_PROFILE = {
   bio: "Building Vibe and sharing what I make.",
   avatar: "",
   role: "user",
-  theme_color: "sage",
-  bg_color: "warm",
+  theme_color: "violet",
+  bg_color: "dark",
   font_style: "default",
   video_watch_limit: 10,
   videos_watched_today: 0,

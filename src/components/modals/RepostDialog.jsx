@@ -18,44 +18,44 @@ export default function RepostDialog({ open, onClose, post, onRepost }) {
 
     return (
         <Dialog open={open} onOpenChange={onClose}>
-            <DialogContent className="bg-white border-stone-200 text-stone-800 max-w-md">
+            <DialogContent className="bg-zinc-900 border-zinc-800 text-white max-w-md">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
-                        <Repeat2 className="w-5 h-5 text-[rgb(var(--accent-rgb))]" />
+                        <Repeat2 className="w-5 h-5 text-violet-400" />
                         Repost
                     </DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4">
                     {post && (
-                        <div className="bg-stone-100 rounded-xl p-3 border border-stone-300">
+                        <div className="bg-zinc-800/50 rounded-xl p-3 border border-zinc-700">
                             <div className="flex items-center gap-2 mb-2">
-                                <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center text-xs font-bold text-white">
+                                <div className="w-6 h-6 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-xs font-bold">
                                     {post.author_name?.[0]?.toUpperCase() || 'A'}
                                 </div>
-                                <span className="text-sm text-stone-500">{post.author_name || 'Anonymous'}</span>
+                                <span className="text-sm text-zinc-400">{post.author_name || 'Anonymous'}</span>
                             </div>
-                            <p className="text-sm text-stone-800 line-clamp-2">{post.title}</p>
+                            <p className="text-sm text-white line-clamp-2">{post.title}</p>
                         </div>
                     )}
                     <Textarea
                         placeholder="Add a caption (optional)"
                         value={caption}
                         onChange={(e) => setCaption(e.target.value)}
-                        className="bg-stone-100 border-stone-300 text-stone-800 resize-none"
+                        className="bg-zinc-800 border-zinc-700 text-white resize-none"
                         rows={3}
                     />
                     <div className="flex gap-3">
                         <Button
                             onClick={onClose}
                             variant="outline"
-                            className="flex-1 border-stone-300 hover:bg-stone-100"
+                            className="flex-1 border-zinc-700 hover:bg-zinc-800"
                         >
                             Cancel
                         </Button>
                         <Button
                             onClick={handleRepost}
                             disabled={isLoading}
-                            className="flex-1 bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
+                            className="flex-1 bg-violet-500 hover:bg-violet-600"
                         >
                             {isLoading ? 'Reposting...' : 'Repost'}
                         </Button>

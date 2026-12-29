@@ -194,9 +194,9 @@ export default function Messages() {
 
     if (!friendEmail) {
         return (
-            <div className="min-h-screen bg-[var(--bg-main)] flex items-center justify-center">
+            <div className="min-h-screen bg-[#0A0A0B] flex items-center justify-center">
                 <div className="text-center">
-                    <p className="text-stone-500 mb-4">No conversation selected</p>
+                    <p className="text-zinc-500 mb-4">No conversation selected</p>
                     <Button onClick={() => navigate(createPageUrl('Friends'))}>
                         Go to Friends
                     </Button>
@@ -206,22 +206,22 @@ export default function Messages() {
     }
 
     return (
-        <div className="flex flex-col h-screen bg-[var(--bg-main)]">
+        <div className="flex flex-col h-screen bg-[#0A0A0B]">
             {/* Header */}
-            <div className="bg-white backdrop-blur-xl border-b border-stone-200 p-4 flex items-center justify-between">
+            <div className="bg-zinc-900/80 backdrop-blur-xl border-b border-zinc-800 p-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                     <button
                         onClick={() => navigate(createPageUrl('Friends'))}
-                        className="p-2 hover:bg-stone-100 rounded-lg"
+                        className="p-2 hover:bg-zinc-800 rounded-lg"
                     >
-                        <ArrowLeft className="w-5 h-5 text-stone-800" />
+                        <ArrowLeft className="w-5 h-5 text-white" />
                     </button>
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center text-sm font-bold text-white">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-sm font-bold">
                         {friendData?.username?.[0]?.toUpperCase() || friendData?.full_name?.[0] || friendEmail?.[0]?.toUpperCase() || 'U'}
                     </div>
                     <div>
-                        <p className="text-stone-800 font-medium">{friendData?.username || friendData?.full_name || friendEmail}</p>
-                        <p className="text-xs text-stone-500">@{friendData?.username || friendEmail?.split('@')[0]}</p>
+                        <p className="text-white font-medium">{friendData?.username || friendData?.full_name || friendEmail}</p>
+                        <p className="text-xs text-zinc-500">@{friendData?.username || friendEmail?.split('@')[0]}</p>
                     </div>
                 </div>
                 <div className="flex gap-2">
@@ -246,9 +246,9 @@ export default function Messages() {
                                 action_url: `/Messages?friend=${user.email}&call=${call.id}`
                             });
                         }}
-                        className="hover:bg-stone-100"
+                        className="hover:bg-zinc-800"
                     >
-                        <Video className="w-5 h-5 text-stone-500" />
+                        <Video className="w-5 h-5 text-zinc-400" />
                     </Button>
                 </div>
             </div>
@@ -266,8 +266,8 @@ export default function Messages() {
                         >
                             <div className={`max-w-[70%] rounded-2xl overflow-hidden ${
                                 isMe 
-                                    ? 'bg-[rgb(var(--accent-rgb))]' 
-                                    : 'bg-stone-100'
+                                    ? 'bg-violet-500' 
+                                    : 'bg-zinc-800'
                             }`}>
                                 {message.image_url && (
                                     <img 
@@ -277,9 +277,9 @@ export default function Messages() {
                                     />
                                 )}
                                 <div className="px-4 py-2">
-                                    <p className={`text-sm ${isMe ? 'text-white' : 'text-stone-800'}`}>{message.content}</p>
+                                    <p className="text-sm text-white">{message.content}</p>
                                     <p className={`text-[10px] mt-1 ${
-                                        isMe ? 'text-white/75' : 'text-stone-500'
+                                        isMe ? 'text-violet-200' : 'text-zinc-500'
                                     }`}>
                                         {formatTime(message.created_date)}
                                     </p>
@@ -331,7 +331,7 @@ export default function Messages() {
                         <img src={selectedImage} alt="Preview" className="h-20 rounded-lg" />
                         <button
                             onClick={() => setSelectedImage(null)}
-                            className="absolute -top-2 -right-2 w-6 h-6 bg-red-600 rounded-full text-white text-xs"
+                            className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full text-white text-xs"
                         >
                             ×
                         </button>
@@ -340,7 +340,7 @@ export default function Messages() {
             )}
 
             {/* Input */}
-            <div className="bg-white backdrop-blur-xl border-t border-stone-200 p-4">
+            <div className="bg-zinc-900/80 backdrop-blur-xl border-t border-zinc-800 p-4">
                 <div className="flex gap-3">
                     <input
                         ref={fileInputRef}
@@ -354,21 +354,21 @@ export default function Messages() {
                             <Button
                                 size="icon"
                                 variant="ghost"
-                                className="hover:bg-stone-100"
+                                className="hover:bg-zinc-800"
                             >
-                                <Gamepad2 className="w-5 h-5 text-stone-500" />
+                                <Gamepad2 className="w-5 h-5 text-zinc-400" />
                             </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent className="bg-stone-100 border-stone-300">
+                        <DropdownMenuContent className="bg-zinc-800 border-zinc-700">
                             <DropdownMenuItem
                                 onClick={() => sendGameInvite('tictactoe')}
-                                className="text-stone-800 hover:bg-stone-200"
+                                className="text-white hover:bg-zinc-700"
                             >
                                 ⭕ Tic Tac Toe
                             </DropdownMenuItem>
                             <DropdownMenuItem
                                 onClick={() => sendGameInvite('connect4')}
-                                className="text-stone-800 hover:bg-stone-200"
+                                className="text-white hover:bg-zinc-700"
                             >
                                 🔴 Connect 4
                             </DropdownMenuItem>
@@ -379,21 +379,21 @@ export default function Messages() {
                         variant="ghost"
                         onClick={() => fileInputRef.current?.click()}
                         disabled={uploading}
-                        className="hover:bg-stone-100"
+                        className="hover:bg-zinc-800"
                     >
-                        <ImageIcon className="w-5 h-5 text-stone-500" />
+                        <ImageIcon className="w-5 h-5 text-zinc-400" />
                     </Button>
                     <Input
                         value={messageText}
                         onChange={(e) => setMessageText(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                         placeholder="Type a message..."
-                        className="bg-stone-100 border-stone-300 text-stone-800"
+                        className="bg-zinc-800 border-zinc-700 text-white"
                     />
                     <Button
                         onClick={handleSend}
                         disabled={(!messageText.trim() && !selectedImage) || sendMessageMutation.isLoading}
-                        className="bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
+                        className="bg-violet-500 hover:bg-violet-600"
                     >
                         <Send className="w-4 h-4" />
                     </Button>

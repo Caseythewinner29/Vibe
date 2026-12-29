@@ -181,8 +181,8 @@ export default function CallDialog({ open, onClose, friendName, friendEmail, use
 
     return (
         <Dialog open={open} onOpenChange={onClose}>
-            <DialogContent className="bg-white border-stone-200 max-w-2xl">
-                <div className="aspect-video bg-stone-900 rounded-xl relative overflow-hidden mb-4">
+            <DialogContent className="bg-zinc-900 border-zinc-800 max-w-2xl">
+                <div className="aspect-video bg-zinc-950 rounded-xl relative overflow-hidden mb-4">
                     {/* Remote video */}
                     <video
                         ref={remoteVideoRef}
@@ -193,7 +193,7 @@ export default function CallDialog({ open, onClose, friendName, friendEmail, use
                     {!remoteStream && (
                         <div className="absolute inset-0 flex items-center justify-center">
                             <div className="text-center">
-                                <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center text-3xl font-bold mx-auto mb-4 text-white">
+                                <div className="w-24 h-24 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-3xl font-bold mx-auto mb-4">
                                     {friendName?.[0]?.toUpperCase() || 'F'}
                                 </div>
                                 <p className="text-white text-sm">{connectionStatus}</p>
@@ -207,7 +207,7 @@ export default function CallDialog({ open, onClose, friendName, friendEmail, use
                     </div>
                     
                     {/* Local video preview */}
-                    <div className="absolute bottom-4 right-4 w-32 h-24 bg-stone-100 rounded-lg overflow-hidden">
+                    <div className="absolute bottom-4 right-4 w-32 h-24 bg-zinc-800 rounded-lg overflow-hidden">
                         {isVideoOn ? (
                             <video
                                 ref={localVideoRef}
@@ -217,7 +217,7 @@ export default function CallDialog({ open, onClose, friendName, friendEmail, use
                                 className="w-full h-full object-cover mirror"
                             />
                         ) : (
-                            <div className="w-full h-full flex items-center justify-center text-stone-400">
+                            <div className="w-full h-full flex items-center justify-center text-zinc-600">
                                 <VideoOff className="w-6 h-6" />
                             </div>
                         )}
@@ -230,16 +230,16 @@ export default function CallDialog({ open, onClose, friendName, friendEmail, use
                     <motion.button
                         whileTap={{ scale: 0.9 }}
                         onClick={() => setIsMuted(!isMuted)}
-                        className={`p-4 rounded-full ${isMuted ? 'bg-red-600' : 'bg-stone-100'} hover:opacity-80`}
+                        className={`p-4 rounded-full ${isMuted ? 'bg-red-500' : 'bg-zinc-800'} hover:opacity-80`}
                     >
-                        {isMuted ? <MicOff className="w-5 h-5 text-white" /> : <Mic className="w-5 h-5 text-stone-800" />}
+                        {isMuted ? <MicOff className="w-5 h-5 text-white" /> : <Mic className="w-5 h-5 text-white" />}
                     </motion.button>
                     <motion.button
                         whileTap={{ scale: 0.9 }}
                         onClick={() => setIsVideoOn(!isVideoOn)}
-                        className={`p-4 rounded-full ${!isVideoOn ? 'bg-red-600' : 'bg-stone-100'} hover:opacity-80`}
+                        className={`p-4 rounded-full ${!isVideoOn ? 'bg-red-500' : 'bg-zinc-800'} hover:opacity-80`}
                     >
-                        {isVideoOn ? <Video className="w-5 h-5 text-stone-800" /> : <VideoOff className="w-5 h-5 text-white" />}
+                        {isVideoOn ? <Video className="w-5 h-5 text-white" /> : <VideoOff className="w-5 h-5 text-white" />}
                     </motion.button>
                     <motion.button
                         whileTap={{ scale: 0.9 }}
@@ -249,13 +249,13 @@ export default function CallDialog({ open, onClose, friendName, friendEmail, use
                             }
                             onClose();
                         }}
-                        className="p-4 rounded-full bg-red-600 hover:bg-red-700"
+                        className="p-4 rounded-full bg-red-500 hover:bg-red-600"
                     >
                         <PhoneOff className="w-5 h-5 text-white" />
                     </motion.button>
                 </div>
 
-                <p className="text-center text-sm text-stone-500 mt-2">
+                <p className="text-center text-sm text-zinc-500 mt-2">
                     {localStream ? `In call with ${friendName}` : 'Connecting...'}
                 </p>
             </DialogContent>

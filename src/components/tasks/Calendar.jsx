@@ -17,10 +17,10 @@ export default function Calendar({ tasks, onDayClick }) {
     };
 
     const priorityColors = {
-        low: 'bg-[rgb(var(--accent-rgb))]',
-        medium: 'bg-amber-500',
+        low: 'bg-blue-500',
+        medium: 'bg-yellow-500',
         high: 'bg-orange-500',
-        urgent: 'bg-red-600'
+        urgent: 'bg-red-500'
     };
 
     // Fill in empty days at the start
@@ -28,22 +28,22 @@ export default function Calendar({ tasks, onDayClick }) {
     const emptyDays = Array(firstDayOfWeek).fill(null);
 
     return (
-        <div className="bg-white rounded-2xl p-6 border border-stone-200">
+        <div className="bg-zinc-900/50 rounded-2xl p-6 border border-zinc-800">
             {/* Header */}
             <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-bold text-stone-800">
+                <h2 className="text-xl font-bold text-white">
                     {format(currentMonth, 'MMMM yyyy')}
                 </h2>
                 <div className="flex gap-2">
                     <button
                         onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
-                        className="p-2 hover:bg-stone-100 rounded-lg text-stone-500 hover:text-stone-800 transition-colors"
+                        className="p-2 hover:bg-zinc-800 rounded-lg text-zinc-400 hover:text-white transition-colors"
                     >
                         <ChevronLeft className="w-5 h-5" />
                     </button>
                     <button
                         onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
-                        className="p-2 hover:bg-stone-100 rounded-lg text-stone-500 hover:text-stone-800 transition-colors"
+                        className="p-2 hover:bg-zinc-800 rounded-lg text-zinc-400 hover:text-white transition-colors"
                     >
                         <ChevronRight className="w-5 h-5" />
                     </button>
@@ -53,7 +53,7 @@ export default function Calendar({ tasks, onDayClick }) {
             {/* Weekday headers */}
             <div className="grid grid-cols-7 gap-2 mb-2">
                 {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-                    <div key={day} className="text-center text-xs font-medium text-stone-500 py-2">
+                    <div key={day} className="text-center text-xs font-medium text-zinc-500 py-2">
                         {day}
                     </div>
                 ))}
@@ -74,14 +74,14 @@ export default function Calendar({ tasks, onDayClick }) {
                             onClick={() => onDayClick?.(day)}
                             className={`aspect-square rounded-xl p-2 flex flex-col items-center justify-start transition-all ${
                                 isCurrentDay
-                                    ? 'bg-[rgb(var(--accent-rgb)/0.2)] border-2 border-[rgb(var(--accent-rgb))]'
-                                    : 'bg-stone-100 hover:bg-stone-100 border border-transparent'
+                                    ? 'bg-violet-500/20 border-2 border-violet-500'
+                                    : 'bg-zinc-800/50 hover:bg-zinc-800 border border-transparent'
                             }`}
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
                         >
                             <span className={`text-sm font-medium mb-1 ${
-                                isCurrentDay ? 'text-[rgb(var(--accent-rgb))]' : 'text-stone-800'
+                                isCurrentDay ? 'text-violet-400' : 'text-white'
                             }`}>
                                 {format(day, 'd')}
                             </span>
@@ -90,11 +90,11 @@ export default function Calendar({ tasks, onDayClick }) {
                                     {dayTasks.slice(0, 3).map((task, i) => (
                                         <div
                                             key={i}
-                                            className={`w-1.5 h-1.5 rounded-full ${priorityColors[task.priority] || 'bg-stone-400'}`}
+                                            className={`w-1.5 h-1.5 rounded-full ${priorityColors[task.priority] || 'bg-zinc-500'}`}
                                         />
                                     ))}
                                     {dayTasks.length > 3 && (
-                                        <span className="text-[8px] text-stone-500">+{dayTasks.length - 3}</span>
+                                        <span className="text-[8px] text-zinc-400">+{dayTasks.length - 3}</span>
                                     )}
                                 </div>
                             )}
@@ -104,22 +104,22 @@ export default function Calendar({ tasks, onDayClick }) {
             </div>
 
             {/* Legend */}
-            <div className="flex items-center gap-4 mt-6 pt-4 border-t border-stone-200">
+            <div className="flex items-center gap-4 mt-6 pt-4 border-t border-zinc-800">
                 <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-[rgb(var(--accent-rgb))]" />
-                    <span className="text-xs text-stone-500">Low</span>
+                    <div className="w-2 h-2 rounded-full bg-blue-500" />
+                    <span className="text-xs text-zinc-500">Low</span>
                 </div>
                 <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-amber-500" />
-                    <span className="text-xs text-stone-500">Medium</span>
+                    <div className="w-2 h-2 rounded-full bg-yellow-500" />
+                    <span className="text-xs text-zinc-500">Medium</span>
                 </div>
                 <div className="flex items-center gap-2">
                     <div className="w-2 h-2 rounded-full bg-orange-500" />
-                    <span className="text-xs text-stone-500">High</span>
+                    <span className="text-xs text-zinc-500">High</span>
                 </div>
                 <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-red-600" />
-                    <span className="text-xs text-stone-500">Urgent</span>
+                    <div className="w-2 h-2 rounded-full bg-red-500" />
+                    <span className="text-xs text-zinc-500">Urgent</span>
                 </div>
             </div>
         </div>

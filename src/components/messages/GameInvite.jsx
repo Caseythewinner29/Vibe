@@ -16,26 +16,26 @@ export default function GameInvite({ gameType, onAccept, onDecline, isIncoming, 
 
     if (status === 'accepted') {
         return (
-            <div className="bg-[rgb(var(--accent-rgb)/0.2)] border border-[rgb(var(--accent-rgb)/0.3)] rounded-xl p-3 flex items-center gap-3">
+            <div className="bg-green-500/20 border border-green-500/30 rounded-xl p-3 flex items-center gap-3">
                 <div className="text-2xl">{gameIcons[gameType]}</div>
                 <div className="flex-1">
-                    <p className="text-sm font-medium text-stone-800">{gameNames[gameType]}</p>
-                    <p className="text-xs text-[rgb(var(--accent-rgb))]">Game started!</p>
+                    <p className="text-sm font-medium text-white">{gameNames[gameType]}</p>
+                    <p className="text-xs text-green-400">Game started!</p>
                 </div>
-                <Check className="w-5 h-5 text-[rgb(var(--accent-rgb))]" />
+                <Check className="w-5 h-5 text-green-400" />
             </div>
         );
     }
 
     if (status === 'declined') {
         return (
-            <div className="bg-stone-100 rounded-xl p-3 flex items-center gap-3 opacity-50">
+            <div className="bg-zinc-800 rounded-xl p-3 flex items-center gap-3 opacity-50">
                 <div className="text-2xl">{gameIcons[gameType]}</div>
                 <div className="flex-1">
-                    <p className="text-sm font-medium text-stone-800">{gameNames[gameType]}</p>
-                    <p className="text-xs text-stone-500">Declined</p>
+                    <p className="text-sm font-medium text-white">{gameNames[gameType]}</p>
+                    <p className="text-xs text-zinc-500">Declined</p>
                 </div>
-                <X className="w-5 h-5 text-stone-500" />
+                <X className="w-5 h-5 text-zinc-500" />
             </div>
         );
     }
@@ -44,17 +44,17 @@ export default function GameInvite({ gameType, onAccept, onDecline, isIncoming, 
         <motion.div
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="bg-[rgb(var(--accent-rgb)/0.2)] border border-[rgb(var(--accent-rgb)/0.3)] rounded-xl p-4"
+            className="bg-violet-500/20 border border-violet-500/30 rounded-xl p-4"
         >
             <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-full bg-[rgb(var(--accent-rgb))] flex items-center justify-center text-xl">
+                <div className="w-10 h-10 rounded-full bg-violet-500 flex items-center justify-center text-xl">
                     {gameIcons[gameType]}
                 </div>
                 <div className="flex-1">
-                    <p className="text-sm font-medium text-stone-800">
+                    <p className="text-sm font-medium text-white">
                         {isIncoming ? 'Game Invitation' : 'Waiting for response...'}
                     </p>
-                    <p className="text-xs text-stone-500">{gameNames[gameType]}</p>
+                    <p className="text-xs text-zinc-400">{gameNames[gameType]}</p>
                 </div>
             </div>
             
@@ -63,7 +63,7 @@ export default function GameInvite({ gameType, onAccept, onDecline, isIncoming, 
                     <Button
                         onClick={onAccept}
                         size="sm"
-                        className="flex-1 bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
+                        className="flex-1 bg-green-500 hover:bg-green-600"
                     >
                         <Check className="w-4 h-4 mr-1" />
                         Accept
@@ -72,7 +72,7 @@ export default function GameInvite({ gameType, onAccept, onDecline, isIncoming, 
                         onClick={onDecline}
                         size="sm"
                         variant="outline"
-                        className="border-stone-300 hover:bg-stone-100"
+                        className="border-zinc-700 hover:bg-zinc-800"
                     >
                         <X className="w-4 h-4 mr-1" />
                         Decline

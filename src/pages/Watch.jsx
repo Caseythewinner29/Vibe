@@ -213,7 +213,7 @@ export default function Watch() {
     if (postsLoading || !currentPost) {
         return (
             <div className="min-h-screen bg-black flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-[rgb(var(--accent-rgb))] border-t-transparent rounded-full animate-spin" />
+                <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
             </div>
         );
     }
@@ -320,7 +320,7 @@ export default function Watch() {
                     whileTap={{ scale: 0.9 }}
                 >
                     <div className={`p-3 rounded-full backdrop-blur-sm transition-colors ${
-                        isSaved ? 'bg-[rgb(var(--accent-rgb))]' : 'bg-black/30 hover:bg-black/50'
+                        isSaved ? 'bg-violet-500' : 'bg-black/30 hover:bg-black/50'
                     }`}>
                         <Bookmark className={`w-6 h-6 text-white ${isSaved ? 'fill-current' : ''}`} />
                     </div>
@@ -355,7 +355,7 @@ export default function Watch() {
             {/* Bottom Info */}
             <div className="absolute bottom-0 left-0 right-20 p-4 z-10">
                 <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center text-sm font-bold text-white">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-sm font-bold">
                         {currentPost.author_name?.[0]?.toUpperCase() || currentPost.created_by?.[0]?.toUpperCase() || 'A'}
                     </div>
                     <div>
@@ -406,7 +406,7 @@ export default function Watch() {
                                         if (!comment || !comment.content) return null;
                                         return (
                                             <div key={comment.id} className="flex gap-3">
-                                                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[rgb(var(--accent-rgb))] to-[rgb(var(--accent-rgb))] flex items-center justify-center text-xs font-bold flex-shrink-0 text-white">
+                                                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-xs font-bold flex-shrink-0">
                                                     {comment.author_name?.[0]?.toUpperCase() || 'A'}
                                                 </div>
                                                 <div>
@@ -436,7 +436,7 @@ export default function Watch() {
                                     onClick={() => commentMutation.mutate()}
                                     disabled={!commentText.trim() || commentMutation.isLoading}
                                     size="icon"
-                                    className="rounded-full bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
+                                    className="rounded-full bg-violet-500 hover:bg-violet-600"
                                 >
                                     <Send className="w-4 h-4" />
                                 </Button>

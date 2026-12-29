@@ -121,15 +121,15 @@ export default function SpaceShooter() {
     };
 
     return (
-        <div className="bg-white rounded-2xl p-8 border border-stone-200">
+        <div className="bg-zinc-900/50 rounded-2xl p-8 border border-zinc-800">
             <div className="max-w-md mx-auto">
-                <h2 className="text-2xl font-bold text-stone-800 mb-4 text-center">Space Shooter 🚀</h2>
+                <h2 className="text-2xl font-bold text-white mb-4 text-center">Space Shooter 🚀</h2>
 
                 {gameState === 'menu' && (
                     <div className="text-center">
-                        <p className="text-stone-500 mb-4">Arrow Keys to move</p>
-                        <p className="text-stone-500 mb-6">Space to shoot</p>
-                        <Button onClick={startGame} className="bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]">
+                        <p className="text-zinc-400 mb-4">Arrow Keys to move</p>
+                        <p className="text-zinc-400 mb-6">Space to shoot</p>
+                        <Button onClick={startGame} className="bg-violet-500 hover:bg-violet-600">
                             Start Mission
                         </Button>
                     </div>
@@ -141,9 +141,9 @@ export default function SpaceShooter() {
                         animate={{ scale: 1, opacity: 1 }}
                         className="text-center"
                     >
-                        <p className="text-2xl font-bold text-stone-800 mb-2">Mission Failed</p>
-                        <p className="text-stone-500 mb-6">Final Score: {score}</p>
-                        <Button onClick={startGame} className="bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]">
+                        <p className="text-2xl font-bold text-white mb-2">Mission Failed</p>
+                        <p className="text-zinc-400 mb-6">Final Score: {score}</p>
+                        <Button onClick={startGame} className="bg-violet-500 hover:bg-violet-600">
                             <RotateCcw className="w-4 h-4 mr-2" />
                             Try Again
                         </Button>
@@ -153,18 +153,18 @@ export default function SpaceShooter() {
                 {gameState === 'playing' && (
                     <div>
                         <div className="mb-4 flex justify-between text-sm">
-                            <span className="text-stone-500">Score: {score}</span>
+                            <span className="text-zinc-400">Score: {score}</span>
                             <div className="flex items-center gap-2">
-                                <span className="text-stone-500">Health:</span>
-                                <div className="w-32 h-3 bg-stone-200 rounded-full overflow-hidden">
+                                <span className="text-zinc-400">Health:</span>
+                                <div className="w-32 h-3 bg-zinc-700 rounded-full overflow-hidden">
                                     <div 
-                                        className="h-full bg-gradient-to-r from-red-600 to-green-500 transition-all"
+                                        className="h-full bg-gradient-to-r from-red-500 to-green-500 transition-all"
                                         style={{ width: `${health}%` }}
                                     />
                                 </div>
                             </div>
                         </div>
-                        <div className="relative w-full h-96 bg-gradient-to-b from-[rgb(var(--accent-dark-rgb))] to-black rounded-xl overflow-hidden">
+                        <div className="relative w-full h-96 bg-gradient-to-b from-indigo-950 to-black rounded-xl overflow-hidden">
                             {/* Stars background */}
                             {[...Array(30)].map((_, i) => (
                                 <div
@@ -184,14 +184,14 @@ export default function SpaceShooter() {
                                 style={{ left: `${shipPosition}%`, transform: 'translateX(-50%)' }}
                             >
                                 <div className="w-0 h-0 border-l-[20px] border-r-[20px] border-b-[40px] border-transparent border-b-cyan-400" />
-                                <Zap className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-4 text-amber-600" />
+                                <Zap className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-4 text-yellow-400" />
                             </div>
 
                             {/* Bullets */}
                             {bullets.map(bullet => (
                                 <div
                                     key={bullet.id}
-                                    className="absolute w-1 h-3 bg-amber-400 rounded-full"
+                                    className="absolute w-1 h-3 bg-yellow-400 rounded-full"
                                     style={{ 
                                         left: `${bullet.x}%`, 
                                         top: `${bullet.y}%`,
@@ -204,7 +204,7 @@ export default function SpaceShooter() {
                             {enemies.map(enemy => (
                                 <div
                                     key={enemy.id}
-                                    className="absolute w-8 h-8 bg-red-600 rounded"
+                                    className="absolute w-8 h-8 bg-red-500 rounded"
                                     style={{ 
                                         left: `${enemy.x}%`, 
                                         top: `${enemy.y}%`,

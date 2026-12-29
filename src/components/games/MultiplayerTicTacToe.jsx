@@ -96,16 +96,16 @@ export default function MultiplayerTicTacToe({ sessionId, onGameEnd }) {
     const isBoardFull = board.every(cell => cell !== null);
 
     return (
-        <div className="bg-white rounded-2xl p-8 border border-stone-200">
+        <div className="bg-zinc-900/50 rounded-2xl p-8 border border-zinc-800">
             <div className="max-w-md mx-auto">
                 <div className="text-center mb-8">
-                    <h2 className="text-2xl font-bold text-stone-800 mb-2">Tic Tac Toe</h2>
+                    <h2 className="text-2xl font-bold text-white mb-2">Tic Tac Toe</h2>
                     {winner ? (
                         <p className="text-xl text-green-400">Player {winner} wins! 🎉</p>
                     ) : isBoardFull ? (
-                        <p className="text-xl text-amber-600">It's a draw!</p>
+                        <p className="text-xl text-yellow-400">It's a draw!</p>
                     ) : (
-                        <p className="text-stone-500">{myTurn ? "Your turn" : "Opponent's turn"} ({isXTurn ? 'X' : 'O'})</p>
+                        <p className="text-zinc-400">{myTurn ? "Your turn" : "Opponent's turn"} ({isXTurn ? 'X' : 'O'})</p>
                     )}
                 </div>
 
@@ -116,10 +116,10 @@ export default function MultiplayerTicTacToe({ sessionId, onGameEnd }) {
                             onClick={() => handleClick(i)}
                             className={`aspect-square rounded-xl text-4xl font-bold transition-all ${
                                 cell 
-                                    ? 'bg-stone-100' 
-                                    : 'bg-stone-100 hover:bg-stone-100'
+                                    ? 'bg-zinc-800' 
+                                    : 'bg-zinc-800/50 hover:bg-zinc-800'
                             } ${
-                                cell === 'X' ? 'text-blue-400' : cell === 'O' ? 'text-[rgb(var(--accent-rgb))]' : 'text-transparent'
+                                cell === 'X' ? 'text-blue-400' : cell === 'O' ? 'text-pink-400' : 'text-transparent'
                             }`}
                             whileHover={!cell && !winner && myTurn ? { scale: 1.05 } : {}}
                             whileTap={!cell && !winner && myTurn ? { scale: 0.95 } : {}}
@@ -131,7 +131,7 @@ export default function MultiplayerTicTacToe({ sessionId, onGameEnd }) {
 
                 <Button
                     onClick={reset}
-                    className="w-full bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
+                    className="w-full bg-violet-500 hover:bg-violet-600"
                 >
                     <RotateCcw className="w-4 h-4 mr-2" />
                     New Game

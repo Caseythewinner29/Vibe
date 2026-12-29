@@ -142,21 +142,21 @@ export default function KCBusiness() {
     };
 
     return (
-        <div className="min-h-screen bg-[var(--bg-main)] p-6">
+        <div className="min-h-screen bg-[#0A0A0B] p-6">
             <div className="max-w-7xl mx-auto">
                 {/* Header */}
                 <div className="mb-8">
-                    <h1 className="text-4xl font-bold text-[rgb(var(--accent-dark-rgb))] mb-2">
+                    <h1 className="text-4xl font-bold bg-gradient-to-r from-green-400 to-emerald-400 bg-clip-text text-transparent mb-2">
                         KC Business Empire
                     </h1>
-                    <div className="flex items-center gap-4 text-stone-500">
+                    <div className="flex items-center gap-4 text-zinc-400">
                         <div className="flex items-center gap-2">
                             <Award className="w-4 h-4" />
                             <span>Level {gameState.level}</span>
                         </div>
-                        <div className="flex-1 max-w-xs bg-stone-100 rounded-full h-2">
+                        <div className="flex-1 max-w-xs bg-zinc-800 rounded-full h-2">
                             <div 
-                                className="bg-[rgb(var(--accent-rgb))] h-full rounded-full transition-all"
+                                className="bg-gradient-to-r from-green-500 to-emerald-500 h-full rounded-full transition-all"
                                 style={{ width: `${(gameState.xp / gameState.xpToNext) * 100}%` }}
                             />
                         </div>
@@ -166,57 +166,57 @@ export default function KCBusiness() {
 
                 {/* Stats Grid */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                    <Card className="bg-white border-stone-200">
+                    <Card className="bg-zinc-900 border-zinc-800">
                         <CardContent className="p-4">
                             <div className="flex items-center gap-3">
-                                <div className="p-2 bg-[rgb(var(--accent-rgb)/0.2)] rounded-lg">
-                                    <DollarSign className="w-5 h-5 text-[rgb(var(--accent-rgb))]" />
+                                <div className="p-2 bg-green-500/20 rounded-lg">
+                                    <DollarSign className="w-5 h-5 text-green-400" />
                                 </div>
                                 <div>
-                                    <p className="text-xs text-stone-500">Cash</p>
-                                    <p className="text-lg font-bold text-stone-800">${formatNumber(gameState.cash)}</p>
+                                    <p className="text-xs text-zinc-500">Cash</p>
+                                    <p className="text-lg font-bold text-white">${formatNumber(gameState.cash)}</p>
                                 </div>
                             </div>
                         </CardContent>
                     </Card>
 
-                    <Card className="bg-white border-stone-200">
+                    <Card className="bg-zinc-900 border-zinc-800">
                         <CardContent className="p-4">
                             <div className="flex items-center gap-3">
-                                <div className="p-2 bg-[rgb(var(--accent-rgb)/0.2)] rounded-lg">
-                                    <Users className="w-5 h-5 text-[rgb(var(--accent-rgb))]" />
+                                <div className="p-2 bg-blue-500/20 rounded-lg">
+                                    <Users className="w-5 h-5 text-blue-400" />
                                 </div>
                                 <div>
-                                    <p className="text-xs text-stone-500">Employees</p>
-                                    <p className="text-lg font-bold text-stone-800">{gameState.employees}</p>
+                                    <p className="text-xs text-zinc-500">Employees</p>
+                                    <p className="text-lg font-bold text-white">{gameState.employees}</p>
                                 </div>
                             </div>
                         </CardContent>
                     </Card>
 
-                    <Card className="bg-white border-stone-200">
+                    <Card className="bg-zinc-900 border-zinc-800">
                         <CardContent className="p-4">
                             <div className="flex items-center gap-3">
-                                <div className="p-2 bg-[rgb(var(--accent-rgb)/0.2)] rounded-lg">
-                                    <Package className="w-5 h-5 text-[rgb(var(--accent-rgb))]" />
+                                <div className="p-2 bg-purple-500/20 rounded-lg">
+                                    <Package className="w-5 h-5 text-purple-400" />
                                 </div>
                                 <div>
-                                    <p className="text-xs text-stone-500">Inventory</p>
-                                    <p className="text-lg font-bold text-stone-800">{formatNumber(gameState.inventory)}</p>
+                                    <p className="text-xs text-zinc-500">Inventory</p>
+                                    <p className="text-lg font-bold text-white">{formatNumber(gameState.inventory)}</p>
                                 </div>
                             </div>
                         </CardContent>
                     </Card>
 
-                    <Card className="bg-white border-stone-200">
+                    <Card className="bg-zinc-900 border-zinc-800">
                         <CardContent className="p-4">
                             <div className="flex items-center gap-3">
                                 <div className="p-2 bg-orange-500/20 rounded-lg">
-                                    <Factory className="w-5 h-5 text-orange-600" />
+                                    <Factory className="w-5 h-5 text-orange-400" />
                                 </div>
                                 <div>
-                                    <p className="text-xs text-stone-500">Factories</p>
-                                    <p className="text-lg font-bold text-stone-800">{gameState.factories}</p>
+                                    <p className="text-xs text-zinc-500">Factories</p>
+                                    <p className="text-lg font-bold text-white">{gameState.factories}</p>
                                 </div>
                             </div>
                         </CardContent>
@@ -226,25 +226,25 @@ export default function KCBusiness() {
                 {/* Actions Grid */}
                 <div className="grid md:grid-cols-2 gap-6">
                     <motion.div whileHover={{ y: -2 }}>
-                        <Card className="bg-white border-stone-200 h-full">
+                        <Card className="bg-zinc-900 border-zinc-800 h-full">
                             <CardHeader>
-                                <CardTitle className="flex items-center gap-2 text-stone-800">
-                                    <Users className="w-5 h-5 text-[rgb(var(--accent-rgb))]" />
+                                <CardTitle className="flex items-center gap-2 text-white">
+                                    <Users className="w-5 h-5 text-blue-400" />
                                     Hire Employees
                                 </CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <p className="text-stone-500 text-sm mb-4">
+                                <p className="text-zinc-400 text-sm mb-4">
                                     Increase production rate by hiring more workers
                                 </p>
                                 <div className="flex items-center justify-between mb-3">
-                                    <span className="text-sm text-stone-500">Production: +0.5/s</span>
-                                    <span className="text-sm text-stone-500">Cost: ${formatNumber((gameState.employees + 1) * 500)}</span>
+                                    <span className="text-sm text-zinc-500">Production: +0.5/s</span>
+                                    <span className="text-sm text-zinc-500">Cost: ${formatNumber((gameState.employees + 1) * 500)}</span>
                                 </div>
                                 <Button 
                                     onClick={hireEmployee}
                                     disabled={gameState.cash < (gameState.employees + 1) * 500}
-                                    className="w-full bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
+                                    className="w-full bg-blue-500 hover:bg-blue-600"
                                 >
                                     Hire Employee
                                 </Button>
@@ -253,25 +253,25 @@ export default function KCBusiness() {
                     </motion.div>
 
                     <motion.div whileHover={{ y: -2 }}>
-                        <Card className="bg-white border-stone-200 h-full">
+                        <Card className="bg-zinc-900 border-zinc-800 h-full">
                             <CardHeader>
-                                <CardTitle className="flex items-center gap-2 text-stone-800">
-                                    <Zap className="w-5 h-5 text-amber-600" />
+                                <CardTitle className="flex items-center gap-2 text-white">
+                                    <Zap className="w-5 h-5 text-yellow-400" />
                                     Upgrade Production
                                 </CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <p className="text-stone-500 text-sm mb-4">
+                                <p className="text-zinc-400 text-sm mb-4">
                                     Boost production efficiency and item value
                                 </p>
                                 <div className="flex items-center justify-between mb-3">
-                                    <span className="text-sm text-stone-500">Level: {gameState.upgradeLevel}</span>
-                                    <span className="text-sm text-stone-500">Cost: ${formatNumber(gameState.upgradeLevel * 2000)}</span>
+                                    <span className="text-sm text-zinc-500">Level: {gameState.upgradeLevel}</span>
+                                    <span className="text-sm text-zinc-500">Cost: ${formatNumber(gameState.upgradeLevel * 2000)}</span>
                                 </div>
                                 <Button 
                                     onClick={upgradeProduction}
                                     disabled={gameState.cash < gameState.upgradeLevel * 2000}
-                                    className="w-full bg-amber-500 hover:bg-amber-600"
+                                    className="w-full bg-yellow-500 hover:bg-yellow-600"
                                 >
                                     Upgrade
                                 </Button>
@@ -280,25 +280,25 @@ export default function KCBusiness() {
                     </motion.div>
 
                     <motion.div whileHover={{ y: -2 }}>
-                        <Card className="bg-white border-stone-200 h-full">
+                        <Card className="bg-zinc-900 border-zinc-800 h-full">
                             <CardHeader>
-                                <CardTitle className="flex items-center gap-2 text-stone-800">
-                                    <ShoppingCart className="w-5 h-5 text-[rgb(var(--accent-rgb))]" />
+                                <CardTitle className="flex items-center gap-2 text-white">
+                                    <ShoppingCart className="w-5 h-5 text-green-400" />
                                     Marketing Campaign
                                 </CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <p className="text-stone-500 text-sm mb-4">
+                                <p className="text-zinc-400 text-sm mb-4">
                                     Increase sales rate with better marketing
                                 </p>
                                 <div className="flex items-center justify-between mb-3">
-                                    <span className="text-sm text-stone-500">Level: {gameState.marketingLevel}</span>
-                                    <span className="text-sm text-stone-500">Cost: ${formatNumber(gameState.marketingLevel * 1500)}</span>
+                                    <span className="text-sm text-zinc-500">Level: {gameState.marketingLevel}</span>
+                                    <span className="text-sm text-zinc-500">Cost: ${formatNumber(gameState.marketingLevel * 1500)}</span>
                                 </div>
                                 <Button 
                                     onClick={upgradeMarketing}
                                     disabled={gameState.cash < gameState.marketingLevel * 1500}
-                                    className="w-full bg-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-dark-rgb))]"
+                                    className="w-full bg-green-500 hover:bg-green-600"
                                 >
                                     Upgrade Marketing
                                 </Button>
@@ -307,20 +307,20 @@ export default function KCBusiness() {
                     </motion.div>
 
                     <motion.div whileHover={{ y: -2 }}>
-                        <Card className="bg-white border-stone-200 h-full">
+                        <Card className="bg-zinc-900 border-zinc-800 h-full">
                             <CardHeader>
-                                <CardTitle className="flex items-center gap-2 text-stone-800">
-                                    <Factory className="w-5 h-5 text-orange-600" />
+                                <CardTitle className="flex items-center gap-2 text-white">
+                                    <Factory className="w-5 h-5 text-orange-400" />
                                     Build Factory
                                 </CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <p className="text-stone-500 text-sm mb-4">
+                                <p className="text-zinc-400 text-sm mb-4">
                                     Multiply your production with additional factories
                                 </p>
                                 <div className="flex items-center justify-between mb-3">
-                                    <span className="text-sm text-stone-500">Owned: {gameState.factories}</span>
-                                    <span className="text-sm text-stone-500">Cost: ${formatNumber(gameState.factories * 10000)}</span>
+                                    <span className="text-sm text-zinc-500">Owned: {gameState.factories}</span>
+                                    <span className="text-sm text-zinc-500">Cost: ${formatNumber(gameState.factories * 10000)}</span>
                                 </div>
                                 <Button 
                                     onClick={buildFactory}
@@ -335,30 +335,30 @@ export default function KCBusiness() {
                 </div>
 
                 {/* Production Stats */}
-                <Card className="bg-white border-stone-200 mt-6">
+                <Card className="bg-zinc-900 border-zinc-800 mt-6">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-stone-800">
-                            <TrendingUp className="w-5 h-5 text-[rgb(var(--accent-rgb))]" />
+                        <CardTitle className="flex items-center gap-2 text-white">
+                            <TrendingUp className="w-5 h-5 text-violet-400" />
                             Business Performance
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                             <div>
-                                <p className="text-xs text-stone-500 mb-1">Production Rate</p>
-                                <p className="text-lg font-bold text-stone-800">{(gameState.production * gameState.factories).toFixed(1)}/s</p>
+                                <p className="text-xs text-zinc-500 mb-1">Production Rate</p>
+                                <p className="text-lg font-bold text-white">{(gameState.production * gameState.factories).toFixed(1)}/s</p>
                             </div>
                             <div>
-                                <p className="text-xs text-stone-500 mb-1">Sales Rate</p>
-                                <p className="text-lg font-bold text-stone-800">{(gameState.marketingLevel * 0.5).toFixed(1)}/s</p>
+                                <p className="text-xs text-zinc-500 mb-1">Sales Rate</p>
+                                <p className="text-lg font-bold text-white">{(gameState.marketingLevel * 0.5).toFixed(1)}/s</p>
                             </div>
                             <div>
-                                <p className="text-xs text-stone-500 mb-1">Item Value</p>
-                                <p className="text-lg font-bold text-stone-800">${gameState.upgradeLevel * 10}</p>
+                                <p className="text-xs text-zinc-500 mb-1">Item Value</p>
+                                <p className="text-lg font-bold text-white">${gameState.upgradeLevel * 10}</p>
                             </div>
                             <div>
-                                <p className="text-xs text-stone-500 mb-1">Total Sales</p>
-                                <p className="text-lg font-bold text-stone-800">{formatNumber(gameState.sales)}</p>
+                                <p className="text-xs text-zinc-500 mb-1">Total Sales</p>
+                                <p className="text-lg font-bold text-white">{formatNumber(gameState.sales)}</p>
                             </div>
                         </div>
                     </CardContent>

@@ -387,7 +387,7 @@ export const localClient = {
               '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600">' +
                 '<rect width="600" height="600" fill="#EDEAE3"/>' +
                 '<text x="300" y="310" font-family="sans-serif" font-size="28" ' +
-                'fill="#78716c" text-anchor="middle">image generation unavailable</text></svg>'
+                'fill="#a1a1aa" text-anchor="middle">image generation unavailable</text></svg>'
             ),
         };
       },

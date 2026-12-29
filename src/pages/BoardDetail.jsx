@@ -46,31 +46,31 @@ export default function BoardDetail() {
 
     if (!board) {
         return (
-            <div className="min-h-screen bg-[var(--bg-main)] flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-[rgb(var(--accent-rgb))] border-t-transparent rounded-full animate-spin" />
+            <div className="min-h-screen bg-[#0A0A0B] flex items-center justify-center">
+                <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-[var(--bg-main)]">
+        <div className="min-h-screen bg-[#0A0A0B]">
             {/* Header */}
-            <header className="sticky top-0 z-40 bg-[rgb(var(--bg-rgb)/0.85)] backdrop-blur-xl border-b border-stone-200">
+            <header className="sticky top-0 z-40 bg-[#0A0A0B]/80 backdrop-blur-xl border-b border-white/5">
                 <div className="max-w-7xl mx-auto px-4 py-4">
                     <div className="flex items-center justify-between">
                         <button
                             onClick={() => navigate(-1)}
-                            className="p-2 hover:bg-stone-100 rounded-xl"
+                            className="p-2 hover:bg-zinc-800 rounded-xl"
                         >
-                            <ArrowLeft className="w-5 h-5 text-stone-500" />
+                            <ArrowLeft className="w-5 h-5 text-zinc-400" />
                         </button>
                         
                         <div className="flex items-center gap-2">
-                            <button className="p-2 hover:bg-stone-100 rounded-xl">
-                                <Share2 className="w-5 h-5 text-stone-500" />
+                            <button className="p-2 hover:bg-zinc-800 rounded-xl">
+                                <Share2 className="w-5 h-5 text-zinc-400" />
                             </button>
-                            <button className="p-2 hover:bg-stone-100 rounded-xl">
-                                <MoreVertical className="w-5 h-5 text-stone-500" />
+                            <button className="p-2 hover:bg-zinc-800 rounded-xl">
+                                <MoreVertical className="w-5 h-5 text-zinc-400" />
                             </button>
                         </div>
                     </div>
@@ -80,20 +80,20 @@ export default function BoardDetail() {
             {/* Board Info */}
             <div className="max-w-7xl mx-auto px-4 py-8 text-center">
                 <div className="flex items-center justify-center gap-2 mb-2">
-                    <h1 className="text-3xl font-bold text-[rgb(var(--accent-dark-rgb))]">{board.name}</h1>
-                    {board.is_private && <Lock className="w-5 h-5 text-stone-500" />}
+                    <h1 className="text-3xl font-bold bg-gradient-to-r from-violet-400 to-fuchsia-400 bg-clip-text text-transparent">{board.name}</h1>
+                    {board.is_private && <Lock className="w-5 h-5 text-zinc-500" />}
                 </div>
                 {board.description && (
-                    <p className="text-stone-500 max-w-md mx-auto">{board.description}</p>
+                    <p className="text-zinc-400 max-w-md mx-auto">{board.description}</p>
                 )}
-                <p className="text-sm text-stone-500 mt-4">{posts.length} pins</p>
+                <p className="text-sm text-zinc-500 mt-4">{posts.length} pins</p>
             </div>
 
             {/* Pins Grid */}
             <div className="max-w-7xl mx-auto px-4 pb-20">
                 {posts.length === 0 ? (
                     <div className="text-center py-20">
-                        <p className="text-stone-500">No pins saved to this board yet</p>
+                        <p className="text-zinc-500">No pins saved to this board yet</p>
                     </div>
                 ) : (
                     <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4">
