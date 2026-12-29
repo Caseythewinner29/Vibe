@@ -1,5 +1,7 @@
 # Vibe
 
+**Live site:** [https://vibebycasey.vercel.app](https://vibebycasey.vercel.app)
+
 Vibe is a social-media application I developed to combine several established forms of online interaction within a single platform. It integrates video discovery, visual curation, ephemeral sharing, messaging, and games—functions that are ordinarily distributed across separate services.
 
 The objective was not simply to reproduce existing applications, but to examine how their strongest features could operate within a coherent user experience. Vibe is the largest application I have developed to date and continues to serve as a platform for exploring social product design and implementation.
